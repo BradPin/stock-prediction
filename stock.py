@@ -72,44 +72,13 @@ class DataSource:
             data_all = np.stack([data_list[field][sample_range[0]:sample_range[1]].to_numpy() for field in self.field_list], axis=1)
             data_list_all_field.append(data_all)
 
-            data_field = np.stack([data_list[self.main_field][sample_range[0]:sample_range[1]].to_numpy()], axis=1)
+            data_field = data_list[self.main_field][sample_range[0]:sample_range[1]].to_numpy()
             data_list_certain_field.append(data_field)
 
         data_array_all_field = np.stack(data_list_all_field, axis=0)
         data_array_certain_field = np.stack(data_list_certain_field, axis=0)
 
         return (data_array_all_field, data_array_certain_field)
-            
-
-    def get_formatted_data(self, start_date, end_date):
-        
-        # data_list = pdr.DataReader(
-        #     str(self.ID) + '.' + self.nation,
-        #     'yahoo', 
-        #     start=self.training_start_date.strftime(self.DATE_FORMAT), 
-        #     end=self.training_end_date.strftime(self.DATE_FORMAT))
-        data_list = pdr.DataReader(
-            str(self.stock_id) + '.' + self.nation,
-            'yahoo', 
-            start=start_date, 
-            end=end_date)
-
-        # Stack data from all kind of fields
-        output_list = np.stack([data_list[field].to_numpy() for field in self.field_list], axis=1)
-        
-        return output_list
-
-    def get_field_data(self, field, start_date, end_date):
-        
-        data_list = pdr.DataReader(
-            str(self.stock_id) + '.' + self.nation,
-            'yahoo', 
-            start=start_date, 
-            end=end_date)
-
-        output_list = np.stack([data_list[field].to_numpy()], axis=1)
-
-        return output_list
 
 
 # A pre-built sequential model for sotck prediction
@@ -135,27 +104,28 @@ class StockModel:
 
         self.model.summary()
 
-    def fit(self, input, output, batch_size=50, epochs=50):
+    def fit(self, input, output, batch_size=50, epochs=100):
 
         self.model.fit(input, output, batch_size, epochs)
+
+    def evaluate(self, input, output):
+
         eval = self.model.evaluate(input, output)
 
         print('Training accuracy:', eval[1])
+
 
 def main():
 
     data_source = DataSource(2330)
 
-    test_data = data_source.get_data(datetime(2008, 1, 1), 30, 10, 100)
+    test_data = data_source.get_data(datetime(2008, 1, 1), 128, 10, 300)
 
-    training_input = data_source.get_formatted_data('2006-01-01', '2006-05-01')
-    training_output = data_source.get_field_data('Adj Close', '2006-05-01', '2006-06-01')
-
-    input_shape = training_input.shape
-    output_length = training_output.shape[0]
+    input_shape = test_data[0].shape[1:]
+    output_length = test_data[1].shape[1]
 
     model = StockModel(input_shape, output_length)
-    model.fit(training_input, training_output)
+    model.fit(test_data[0], test_data[1])
 
     print("=====END=====")
 
