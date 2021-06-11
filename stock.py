@@ -1,5 +1,4 @@
 
-from datetime import datetime
 from datetime import date
 from datetime import timedelta
 
@@ -26,46 +25,121 @@ class DataSource:
 
     # Settings (with default value)
     nation = 'TW'
-    stock_id = 2330
-    # training_start_date = datetime(2015, 1, 1)       # The format should be '%Y-%m-%d"
-    # training_end_date = datetime(2019, 12, 31)
+    stock_id = 2454
     field_list = ['High', 'Low', 'Open', 'Close', 'Adj Close', 'Volume']
     main_field = 'Adj Close'
 
     # Private variables
-    # DATE_FORMAT = '%Y-%m-%d'
+    history_data = None         # initialized in __init__
+    default_start_date = None
+    default_end_date = None
 
     def __init__(self, stock_id, nation='TW'):
+        
         self.setup(stock_id, nation)
+
+        self.default_start_date = date(2006, 1, 1)
+        self.default_end_date = date.today()
+
+        # Preload the whole stock history
+        self.history_data = pdr.DataReader(
+            str(self.stock_id) + '.' + self.nation,
+            'yahoo', 
+            start=self.default_start_date, 
+            end=self.default_end_date)
+
+        # Normalize the data
+        self.history_data = self.history_data.apply(lambda x: x / (np.max(x) - np.min(x)))
+
+        self.history_data['Index'] = range(len(self.history_data))
 
     def setup(self, stock_id, nation):
         self.nation = nation
         self.stock_id = stock_id
+
+    # internal data handling
+    def _get_first_exist_date(self, date):
+
+        available_date = date
+        while (not (self.history_data.index == str(available_date)).any()):
+            
+            available_date += timedelta(1)
+            if (available_date > self.default_end_date):
+                # There is no legal date
+                print("Input date is not available")
+                return None
+
+        return available_date
+
+    # internal data handling
+    def _get_last_exist_date(self, date):
+
+        available_date = date
+        while (not (self.history_data.index == str(available_date)).any()):
+            
+            available_date -= timedelta(1)
+            if (available_date < self.default_start_date):
+                # There is no legal date
+                print("Input date is not available")
+                return None
+
+        return available_date
+
+    # internal data handling
+    def _get_range_data(self, start_date=None, end_date=None):
+
+        if not start_date:
+            start_date = self.default_start_date
+
+        if not end_date:
+            end_date = self.default_end_date
+
+        start_date = self._get_first_exist_date(start_date)
+        end_date = self._get_last_exist_date(end_date)
+
+        start_index = self.history_data.at[str(start_date), 'Index']
+        end_index = self.history_data.at[str(end_date), 'Index']
+
+        return self.history_data[start_index:end_index]
+
+    def _convert_to_training_data(self, data, main_field_only):
+
+        if (main_field_only):
+            return data[self.main_field].to_numpy()
+
+        return np.stack([data[field].to_numpy() for field in self.field_list], axis=1)
+
+
+    def get_data_with_start_date(self, start_date, count, main_field_only):
+
+        data = self._get_range_data(start_date=start_date)[:count]
+
+        return self._convert_to_training_data(data, main_field_only)
+
+    def get_data_with_end_date(self, end_date, count, main_field_only):
+
+        data = self._get_range_data(end_date=end_date)[-count:]
+        
+        return self._convert_to_training_data(data, main_field_only)
+
 
     # This function return series of stock data for training or evaluation
     # start_date: (datetime) the start date of first data
     # fit_length: (int) the length of each data
     # period: (int) the interval of start dates of each data
     # count: (int) data count
-    def get_data(self, start_date, fit_length, eval_length, period, count):
+    def get_training_data(self, start_date, fit_length, eval_length, period, count):
 
-        # Read all history data those are possibly be used
-        data_list = pdr.DataReader(
-            str(self.stock_id) + '.' + self.nation,
-            'yahoo', 
-            start=start_date, 
-            end=date.today())
+        orig_data_list = self._get_range_data(start_date)
 
-        data_source_count = len(data_list)
+        data_source_count = len(orig_data_list)
         required_data_count = period * count + fit_length + eval_length
 
         # Only keep necessary data and drop others
         if (required_data_count <= data_source_count):
-            #data_list = data_list.drop(range(required_data_count, data_source_count - 1), axis=0)
-            data_list = data_list[0:required_data_count]
-
-        # Normalize the data
-        data_list = data_list.apply(lambda x: x / (np.max(x) - np.min(x)))
+            data_list = orig_data_list[0:required_data_count]
+        else:
+            required_data_count = data_source_count
 
         # Array of final output
         data_list_all_field = []
@@ -79,16 +153,18 @@ class DataSource:
                 # The index is out of range
                 break
             
-            data_all = np.stack([data_list[field][fit_range[0]:fit_range[1]].to_numpy() for field in self.field_list], axis=1)
+            # data_all = np.stack([data_list[field][fit_range[0]:fit_range[1]].to_numpy() for field in self.field_list], axis=1)
+            data_all = self._convert_to_training_data(data_list[fit_range[0]:fit_range[1]], False)
             data_list_all_field.append(data_all)
 
-            data_field = data_list[self.main_field][eval_range[0]:eval_range[1]].to_numpy()
+            # data_field = data_list[self.main_field][eval_range[0]:eval_range[1]].to_numpy()
+            data_field = self._convert_to_training_data(data_list[eval_range[0]:eval_range[1]], True)
             data_list_certain_field.append(data_field)
 
         data_array_all_field = np.stack(data_list_all_field, axis=0)
         data_array_certain_field = np.stack(data_list_certain_field, axis=0)
 
-        return (data_array_all_field, data_array_certain_field)
+        return (data_array_all_field, data_array_certain_field, orig_data_list.axes[0][required_data_count])
 
 
 # A pre-built sequential model for sotck prediction
@@ -139,13 +215,26 @@ class StockModel:
 
         print('Training accuracy:', eval[1])
 
-        predict_output = self.model.predict(input)
+    def predict_and_compare(self, input, ground_truth):
+
+        predict_output = self.model.predict(np.stack([input]))
 
         #print('Predicted output:', predict_output)
         #print('Original output:', output)
 
         plt.plot(predict_output[0])
-        plt.plot(output[0])
+        plt.plot(ground_truth)
+        plt.show()
+
+    def predict_and_compare_single_data(self, inputs, ground_truths, index):
+
+        predict_outputs = self.model.predict(inputs)
+
+        #print('Predicted output:', predict_output)
+        #print('Original output:', output)
+
+        plt.plot(predict_outputs[index])
+        plt.plot(ground_truths[index])
         plt.show()
 
 
@@ -161,8 +250,8 @@ def main():
 
     data_source = DataSource(2330)
 
-    test_data = data_source.get_data(
-        start_date=datetime(2006, 1, 1), 
+    test_data = data_source.get_training_data(
+        start_date=date(2006, 1, 1), 
         fit_length=FIT_LENGTH, 
         eval_length=EVAL_LEGNTH, 
         period=PERIOD, 
@@ -171,9 +260,22 @@ def main():
     input_shape = test_data[0].shape[1:]
     output_length = test_data[1].shape[1]
 
+    print('Final date:', test_data[2])
+
     model = StockModel(input_shape, output_length)
     model.fit(test_data[0], test_data[1], batch_size=BATCH_SIZE, epochs=EPOCHS)
     model.evaluate(test_data[0], test_data[1])
+
+    while (True):
+        str = input('Select an index(0 to %d, q=quit):'%(COUNT-1))
+        if(str == 'q'):
+            break
+        model.predict_and_compare_single_data(test_data[0], test_data[1], int(str))
+    
+    predict_date = date(2019, 1, 1)
+    predict_input = data_source.get_data_with_end_date(predict_date, FIT_LENGTH, False)
+    predict_ground_truth = data_source.get_data_with_start_date(predict_date, EVAL_LEGNTH, True)
+    model.predict_and_compare(predict_input, predict_ground_truth)
 
     print("=====END=====")
 
