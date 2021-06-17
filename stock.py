@@ -1,12 +1,14 @@
 
 from datetime import date
 from datetime import timedelta
+from os import path
 
 from pandas_datareader import data
 
 import numpy as np
 
 # keras
+from keras import models
 from keras.models import Sequential
 from keras.layers.core import Dense, Dropout, Activation
 from keras.layers import Conv1D, MaxPooling1D, Flatten, Conv1D
@@ -25,7 +27,7 @@ class DataSource:
 
     # Settings (with default value)
     nation = 'TW'
-    stock_id = 2454
+    stock_id = 2330
     field_list = ['High', 'Low', 'Open', 'Close', 'Adj Close', 'Volume']
     main_field = 'Adj Close'
 
@@ -237,21 +239,39 @@ class StockModel:
         plt.plot(ground_truths[index])
         plt.show()
 
+    def predict(self, input):
+
+        predict_output = self.model.predict(np.stack([input]))
+        
+        plt.plot(predict_output[0])
+        plt.show()
+
+
+    def load_from_file(self, file_name):
+        self.model = models.load_model(file_name)
+
+    def save_to_file(self, file_name):
+        self.model.save(file_name)
+
 
 def main():
 
     # Settings
+    STOCK_ID = 2454
+    TRAINING_DATE = date(2006, 1, 1)
+    #EVALUATE_DATE = date(2020, 1, 1)
+    PREDICT_DATE = date.today()
     FIT_LENGTH = 150
-    EVAL_LEGNTH = 20
-    PERIOD = 10
-    COUNT = 300
+    EVAL_LEGNTH = 30
+    PERIOD = 5
+    COUNT = 600
     BATCH_SIZE = 10
-    EPOCHS = 500
+    EPOCHS = 1000
 
-    data_source = DataSource(2330)
+    data_source = DataSource(STOCK_ID)
 
     test_data = data_source.get_training_data(
-        start_date=date(2006, 1, 1), 
+        start_date=TRAINING_DATE, 
         fit_length=FIT_LENGTH, 
         eval_length=EVAL_LEGNTH, 
         period=PERIOD, 
@@ -263,21 +283,58 @@ def main():
     print('Final date:', test_data[2])
 
     model = StockModel(input_shape, output_length)
-    model.fit(test_data[0], test_data[1], batch_size=BATCH_SIZE, epochs=EPOCHS)
-    model.evaluate(test_data[0], test_data[1])
+
+    str = input('Load existing model?(y/N)')
+    do_model_fitting = True
+    model_file_name = './model/model%d_%s_%d_%d.mdl'%(STOCK_ID, TRAINING_DATE, FIT_LENGTH, EVAL_LEGNTH)
+    if (str.lower() == 'y'):
+        if (path.exists(model_file_name)):
+            model.load_from_file(model_file_name)
+            do_model_fitting = False
+        else:
+            print('Failed to find existing model, run fitting process instead.')
+    
+    if (do_model_fitting):
+        model.fit(test_data[0], test_data[1], batch_size=BATCH_SIZE, epochs=EPOCHS)
+        model.evaluate(test_data[0], test_data[1])
+        str = input('Save model?(Y/n)')
+        if (str.lower() != 'n'):
+            model.save_to_file(model_file_name)
 
     while (True):
-        str = input('Select an index(0 to %d, q=quit):'%(COUNT-1))
-        if(str == 'q'):
+        str = input('Select an index(0 to %d, n=next):'%(COUNT-1))
+        if (str.lower() == 'n'):
             break
         model.predict_and_compare_single_data(test_data[0], test_data[1], int(str))
     
-    predict_date = date(2019, 1, 1)
-    predict_input = data_source.get_data_with_end_date(predict_date, FIT_LENGTH, False)
-    predict_ground_truth = data_source.get_data_with_start_date(predict_date, EVAL_LEGNTH, True)
-    model.predict_and_compare(predict_input, predict_ground_truth)
+    # Evaluate the performance of prediction
+    while (True):
+        input('Select date to evalution(n=next)')
+        if (str.lower() == 'n'):
+            break
+        try:
+            evalute_date = date.fromisoformat(str)
+        except:
+            print('Cannot convert input string to date, please input again.')
+        else:
+            evalute_input = data_source.get_data_with_end_date(evalute_date, FIT_LENGTH, False)
+            evalute_ground_truth = data_source.get_data_with_start_date(evalute_date, EVAL_LEGNTH, True)
+            model.predict_and_compare(evalute_input, evalute_ground_truth)
+    
+    # Actual prediction
+    predict_input = data_source.get_data_with_end_date(PREDICT_DATE, FIT_LENGTH, False)
+    model.predict(predict_input)
+
 
     print("=====END=====")
+
+
+
+
+
+
+
+
 
 
 def test():
