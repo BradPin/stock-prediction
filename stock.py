@@ -194,7 +194,7 @@ class StockModel:
         self.model.add(Conv1D(32, 5, activation='relu'))
         self.model.add(Flatten())
         self.model.add(Dense(units=500, activation='relu'))
-        self.model.add(Dense(units=output_length, activation='softmax'))
+        self.model.add(Dense(units=output_length, activation='relu'))
 
     def _use_dense_model(self, input_shape, output_length):
 
@@ -224,8 +224,9 @@ class StockModel:
         #print('Predicted output:', predict_output)
         #print('Original output:', output)
 
-        plt.plot(predict_output[0])
-        plt.plot(ground_truth)
+        plt.plot(predict_output[0], label='Prediction')
+        plt.plot(ground_truth, label='Ground Truth')
+        plt.legend()
         plt.show()
 
     def predict_and_compare_single_data(self, inputs, ground_truths, index):
@@ -235,15 +236,17 @@ class StockModel:
         #print('Predicted output:', predict_output)
         #print('Original output:', output)
 
-        plt.plot(predict_outputs[index])
-        plt.plot(ground_truths[index])
+        plt.plot(predict_outputs[index], label='Prediction')
+        plt.plot(ground_truths[index], label='Ground Truth')
+        plt.legend()
         plt.show()
 
     def predict(self, input):
 
         predict_output = self.model.predict(np.stack([input]))
         
-        plt.plot(predict_output[0])
+        plt.plot(predict_output[0], label='Prediction')
+        plt.legend()
         plt.show()
 
 
@@ -257,16 +260,16 @@ class StockModel:
 def main():
 
     # Settings
-    STOCK_ID = 2454
+    STOCK_ID = 2610
     TRAINING_DATE = date(2006, 1, 1)
-    #EVALUATE_DATE = date(2020, 1, 1)
-    PREDICT_DATE = date.today()
     FIT_LENGTH = 150
     EVAL_LEGNTH = 30
     PERIOD = 5
     COUNT = 600
     BATCH_SIZE = 10
     EPOCHS = 1000
+
+    PREDICT_DATE = date.today()
 
     data_source = DataSource(STOCK_ID)
 
@@ -284,10 +287,10 @@ def main():
 
     model = StockModel(input_shape, output_length)
 
-    str = input('Load existing model?(y/N)')
+    str = input('Load existing model?(Y/n)')
     do_model_fitting = True
-    model_file_name = './model/model%d_%s_%d_%d.mdl'%(STOCK_ID, TRAINING_DATE, FIT_LENGTH, EVAL_LEGNTH)
-    if (str.lower() == 'y'):
+    model_file_name = './model/model%d_%s_%d_%d_%d_%d_%d_%d.mdl'%(STOCK_ID, TRAINING_DATE, FIT_LENGTH, EVAL_LEGNTH, PERIOD, COUNT, BATCH_SIZE, EPOCHS)
+    if (str.lower() != 'n'):
         if (path.exists(model_file_name)):
             model.load_from_file(model_file_name)
             do_model_fitting = False
@@ -303,14 +306,14 @@ def main():
 
     while (True):
         str = input('Select an index(0 to %d, n=next):'%(COUNT-1))
-        if (str.lower() == 'n'):
+        if (str == '' or str.lower() == 'n'):
             break
         model.predict_and_compare_single_data(test_data[0], test_data[1], int(str))
     
     # Evaluate the performance of prediction
     while (True):
-        input('Select date to evalution(n=next)')
-        if (str.lower() == 'n'):
+        str = input('Select date to evalution(n=next)')
+        if (str == '' or str.lower() == 'n'):
             break
         try:
             evalute_date = date.fromisoformat(str)
