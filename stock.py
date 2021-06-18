@@ -29,7 +29,16 @@ class DataSource:
     nation = 'TW'
     stock_id = 2330
     field_list = ['High', 'Low', 'Open', 'Close', 'Adj Close', 'Volume']
+    price_field_list = ['High', 'Low', 'Open', 'Close', 'Adj Close']
+    volume_field_list = ['Volume']
     main_field = 'Adj Close'
+
+    # Public values
+    max_price = 0
+    min_price = 0
+    max_volume = 0
+    min_volume = 0
+    data_length = 0
 
     # Private variables
     history_data = None         # initialized in __init__
@@ -50,14 +59,32 @@ class DataSource:
             start=self.default_start_date, 
             end=self.default_end_date)
 
-        # Normalize the data
-        self.history_data = self.history_data.apply(lambda x: x / (np.max(x) - np.min(x)))
+        # Normalize price data
+        self.max_price = self.history_data[self.price_field_list].max().max()
+        self.min_price = self.history_data[self.price_field_list].min().min()
+        self.history_data[self.price_field_list] = self.history_data[self.price_field_list] / (self.max_price - self.min_price)
+        
+        # Normalize volume data
+        self.max_volume = self.history_data[self.volume_field_list].max().max()
+        self.min_volume = self.history_data[self.volume_field_list].min().min()
+        self.history_data[self.volume_field_list] = self.history_data[self.volume_field_list] / (self.max_volume - self.min_volume)
 
+        # Old normalize approach
+        # self.history_data = self.history_data.apply(lambda x: x / (np.max(x) - np.min(x)))
+
+        # Add index colume for easily manipulating
         self.history_data['Index'] = range(len(self.history_data))
+
+        # Preserve the data length
+        self.data_length = len(self.history_data)
 
     def setup(self, stock_id, nation):
         self.nation = nation
         self.stock_id = stock_id
+
+    def restore_price(self, v):
+        
+        return v * (self.max_price - self.min_price) + self.min_price
 
     # internal data handling
     def _get_first_exist_date(self, date):
@@ -190,21 +217,11 @@ class StockModel:
         self.model.add(Conv1D(16, 5, activation='relu', input_shape=input_shape))
         self.model.add(MaxPooling1D(2))
         self.model.add(Conv1D(32, 5, activation='relu'))
+        self.model.add(Conv1D(32, 5, activation='relu'))
         self.model.add(MaxPooling1D(2))
         self.model.add(Conv1D(32, 5, activation='relu'))
+        self.model.add(Conv1D(32, 5, activation='relu'))
         self.model.add(Flatten())
-        self.model.add(Dense(units=500, activation='relu'))
-        self.model.add(Dense(units=output_length, activation='relu'))
-
-    def _use_dense_model(self, input_shape, output_length):
-
-        self.model.add(Flatten(input_shape=input_shape))
-        self.model.add(Dense(units=500, activation='relu'))
-        self.model.add(Dense(units=500, activation='relu'))
-        self.model.add(Dense(units=500, activation='relu'))
-        self.model.add(Dense(units=500, activation='relu'))
-        self.model.add(Dense(units=500, activation='relu'))
-        self.model.add(Dense(units=500, activation='relu'))
         self.model.add(Dense(units=output_length, activation='relu'))
 
     def fit(self, input, output, batch_size, epochs):
@@ -217,38 +234,13 @@ class StockModel:
 
         print('Training accuracy:', eval[1])
 
-    def predict_and_compare(self, input, ground_truth):
-
-        predict_output = self.model.predict(np.stack([input]))
-
-        #print('Predicted output:', predict_output)
-        #print('Original output:', output)
-
-        plt.plot(predict_output[0], label='Prediction')
-        plt.plot(ground_truth, label='Ground Truth')
-        plt.legend()
-        plt.show()
-
-    def predict_and_compare_single_data(self, inputs, ground_truths, index):
-
-        predict_outputs = self.model.predict(inputs)
-
-        #print('Predicted output:', predict_output)
-        #print('Original output:', output)
-
-        plt.plot(predict_outputs[index], label='Prediction')
-        plt.plot(ground_truths[index], label='Ground Truth')
-        plt.legend()
-        plt.show()
-
-    def predict(self, input):
-
-        predict_output = self.model.predict(np.stack([input]))
+    def predict_multi_data(self, inputs):
         
-        plt.plot(predict_output[0], label='Prediction')
-        plt.legend()
-        plt.show()
+        return self.model.predict(inputs)
 
+    def predict_single_data(self, input):
+
+        return self.model.predict(np.stack([input]))[0]
 
     def load_from_file(self, file_name):
         self.model = models.load_model(file_name)
@@ -260,14 +252,14 @@ class StockModel:
 def main():
 
     # Settings
-    STOCK_ID = 2610
+    STOCK_ID = 3037
     TRAINING_DATE = date(2006, 1, 1)
-    FIT_LENGTH = 150
+    FIT_LENGTH = 500
     EVAL_LEGNTH = 30
-    PERIOD = 5
-    COUNT = 600
-    BATCH_SIZE = 10
-    EPOCHS = 1000
+    PERIOD = 2
+    COUNT = 1200
+    BATCH_SIZE = 20
+    EPOCHS = 500
 
     PREDICT_DATE = date.today()
 
@@ -304,11 +296,23 @@ def main():
         if (str.lower() != 'n'):
             model.save_to_file(model_file_name)
 
+    def plot_result(prediction, ground_truth=None):
+        if (prediction is not None):
+            plt.plot(data_source.restore_price(prediction), label='Prediction')
+        if (ground_truth is not None):
+            plt.plot(data_source.restore_price(ground_truth), label='Ground Truth')
+        plt.legend()
+        plt.show()
+
     while (True):
         str = input('Select an index(0 to %d, n=next):'%(COUNT-1))
         if (str == '' or str.lower() == 'n'):
             break
-        model.predict_and_compare_single_data(test_data[0], test_data[1], int(str))
+        #model.predict_and_compare_single_data(test_data[0], test_data[1], int(str))
+        prediction = model.predict_multi_data(test_data[0])
+        ground_truth = test_data[1]
+        index = int(str)
+        plot_result(prediction[index], ground_truth[index])
     
     # Evaluate the performance of prediction
     while (True):
@@ -322,11 +326,15 @@ def main():
         else:
             evalute_input = data_source.get_data_with_end_date(evalute_date, FIT_LENGTH, False)
             evalute_ground_truth = data_source.get_data_with_start_date(evalute_date, EVAL_LEGNTH, True)
-            model.predict_and_compare(evalute_input, evalute_ground_truth)
+            # model.predict_and_compare(evalute_input, evalute_ground_truth)
+            prediction = model.predict_single_data(evalute_input)
+            plot_result(prediction, evalute_ground_truth)
     
     # Actual prediction
     predict_input = data_source.get_data_with_end_date(PREDICT_DATE, FIT_LENGTH, False)
-    model.predict(predict_input)
+    # model.predict(predict_input)
+    prediction = model.predict_single_data(predict_input)
+    plot_result(prediction)
 
 
     print("=====END=====")
