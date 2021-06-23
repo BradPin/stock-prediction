@@ -1,5 +1,5 @@
 # system
-from datetime import date
+from datetime import date, datetime
 from datetime import timedelta
 from os import path
 
@@ -17,13 +17,13 @@ def main():
 
     ### settings ###
     STOCK_ID = 2454
-    TRAINING_DATE = date(2008, 1, 1)
+    TRAINING_DATE = date(2006, 1, 1)
     FIT_LENGTH = 150
     EVAL_LEGNTH = 20
-    PERIOD = 2
-    COUNT = 1500
+    PERIOD = 1
+    COUNT = 3500
     BATCH_SIZE = 20
-    EPOCHS = 2000
+    EPOCHS = 1000
 
     PREDICT_DATE = date.today()
 
@@ -62,11 +62,19 @@ def main():
             model.save_to_file(model_file_name)
 
     ### visualize the evaluation result ###
-    def plot_result(prediction=None, ground_truth=None):
+    def plot_price_result(prediction=None, ground_truth=None):
         if (prediction is not None):
             plt.plot(data_manager.restore_price(prediction), label='Prediction')
         if (ground_truth is not None):
             plt.plot(data_manager.restore_price(ground_truth), label='Ground Truth')
+        plt.legend()
+        plt.show()
+
+    def plot_ratio_result(start_date, prediction=None, ground_truth=None):
+        if (prediction is not None):
+            plt.plot(data_manager.ratio_to_price(start_date, 'Adj Close', prediction), label='Prediction')
+        if (ground_truth is not None):
+            plt.plot(data_manager.ratio_to_price(start_date, 'Adj Close', ground_truth), label='Ground Truth')
         plt.legend()
         plt.show()
 
@@ -80,7 +88,8 @@ def main():
         index = int(str)
         if (index < len(prediction)):
             print('Date:', test_data[2][index*PERIOD], ' || ', test_data[2][index*PERIOD+FIT_LENGTH], ' || ', test_data[2][index*PERIOD+FIT_LENGTH+EVAL_LEGNTH])
-            plot_result(prediction[index], ground_truth[index])
+            # plot_price_result(prediction[index], ground_truth[index])
+            plot_ratio_result(test_data[2][index*PERIOD+FIT_LENGTH].date(), prediction[index], ground_truth[index])
     
     # evaluate the performance of prediction
     print('Final date:', test_data[2][-1])
@@ -89,20 +98,23 @@ def main():
         if (str == '' or str.lower() == 'n'):
             break
         try:
-            evalute_date = date.fromisoformat(str)
+            evaluate_date = date.fromisoformat(str)
         except:
             print('Cannot convert input string to date, please input again.')
         else:
-            evalute_input = data_manager.get_data_with_end_date(evalute_date, FIT_LENGTH, False)
-            evalute_ground_truth = data_manager.get_data_with_start_date(evalute_date, EVAL_LEGNTH, True)
-            # model.predict_and_compare(evalute_input, evalute_ground_truth)
-            prediction = model.predict_single_data(evalute_input)
-            plot_result(prediction, evalute_ground_truth)
+            evaluate_input = data_manager.get_data_with_end_date(evaluate_date, FIT_LENGTH, False)
+            evaluate_ground_truth = data_manager.get_data_with_start_date(evaluate_date, EVAL_LEGNTH, True)
+            # model.predict_and_compare(evaluate_input, evaluate_ground_truth)
+            prediction = model.predict_single_data(evaluate_input)
+            # plot_price_result(prediction, evaluate_ground_truth)
+            plot_ratio_result(evaluate_date, prediction, evaluate_ground_truth)
+
     
     # actual prediction (no ground truth)
     predict_input = data_manager.get_data_with_end_date(PREDICT_DATE, FIT_LENGTH, False)
     prediction = model.predict_single_data(predict_input)
-    plot_result(prediction)
+    # plot_price_result(prediction)
+    plot_ratio_result(PREDICT_DATE, prediction)
 
 
     print("=====END=====")
