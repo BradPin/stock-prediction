@@ -23,7 +23,7 @@ def main():
     PERIOD = 1
     COUNT = 3500
     BATCH_SIZE = 20
-    EPOCHS = 1000
+    EPOCHS = 100
 
     PREDICT_DATE = date.today()
 
@@ -43,7 +43,7 @@ def main():
     ### setup training model structure ###
     model = StockModel(input_shape, output_length)
 
-    ### train / load model parameters ###
+    ### train / load model ###
     str = input('Load existing model?(Y/n)')
     do_model_fitting = True
     model_file_name = './model/model%d_%s_%d_%d_%d_%d_%d_%d.mdl'%(STOCK_ID, TRAINING_DATE, FIT_LENGTH, EVAL_LEGNTH, PERIOD, COUNT, BATCH_SIZE, EPOCHS)

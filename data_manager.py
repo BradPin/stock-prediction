@@ -1,0 +1,227 @@
+# date
+from datetime import date
+from datetime import timedelta
+
+# get data
+import pandas as pd
+import pandas_datareader as pdr
+
+# math
+import numpy as np
+
+class DataManager:
+
+    # Settings (with default value)
+    nation = 'TW'
+    stock_id = 2330
+    field_list = ['High', 'Low', 'Open', 'Close', 'Adj Close', 'Ratio', 'K', 'D', 'Volume']
+    price_field_list = ['High', 'Low', 'Open', 'Close', 'Adj Close']
+    volume_field_list = ['Volume']
+    main_field = 'Ratio'
+
+    # Public values
+    max_price = 0
+    min_price = 0
+    max_volume = 0
+    min_volume = 0
+    data_length = 0
+
+    # Private variables
+    history_data = None         # initialized in __init__
+    default_start_date = None
+    default_end_date = None
+
+    def __init__(self, stock_id, nation='TW'):
+        
+        self.setup(stock_id, nation)
+
+        self.default_start_date = date(2006, 1, 1)
+        self.default_end_date = date.today()
+
+        # Preload the whole stock history
+        self.history_data = pdr.DataReader(
+            str(self.stock_id) + '.' + self.nation,
+            'yahoo', 
+            start=self.default_start_date, 
+            end=self.default_end_date)
+
+        # Up-down ratio
+        price_list = self.history_data['Adj Close']
+        ratio = [0.5,] * len(price_list)
+        for i in range(1, len(price_list)):
+            ratio[i] = price_list[i] / price_list[i-1] * 5.0 - 4.5      # normalize ration from [0.9, 1.1] to [0.0, 1.0]
+        self.history_data['Ratio'] = ratio
+
+        # RSV-K-D fields
+        price_list = self.history_data['Adj Close']
+        k_list = [0,] * len(price_list)
+        d_list = [0,] * len(price_list)
+        N = 7
+        for i in range(len(price_list)):
+            N_price = price_list[max(i-7, 0):i+1]
+            N_max = max(N_price)
+            N_min = min(N_price)
+            if (N_max > N_min):
+                rsv = (price_list[i] - N_min) / (N_max - N_min)
+            else:
+                rsv = 0.5
+            k_list[i] = (k_list[max(i-1, 0)] * 2.0 + rsv) / 3.0
+            d_list[i] = (d_list[max(i-1, 0)] * 2.0 + k_list[i]) / 3.0
+        
+        self.history_data['K'] = k_list
+        self.history_data['D'] = d_list
+
+        # Normalize price data
+        self.max_price = self.history_data[self.price_field_list].max().max()
+        self.min_price = self.history_data[self.price_field_list].min().min()
+        self.history_data[self.price_field_list] = (self.history_data[self.price_field_list] - self.min_price) / (self.max_price - self.min_price)
+        
+        # Normalize volume data
+        self.max_volume = self.history_data[self.volume_field_list].max().max()
+        self.min_volume = self.history_data[self.volume_field_list].min().min()
+        self.history_data[self.volume_field_list] = (self.history_data[self.volume_field_list] - self.min_volume) / (self.max_volume - self.min_volume)
+
+        # TODO: A known issue is that the min/max value might vary with days. This, saved model may not available when it's changed in the future.
+
+        # Old normalize approach
+        # self.history_data = self.history_data.apply(lambda x: x / (np.max(x) - np.min(x)))
+
+        # Add index colume for easily manipulating
+        self.history_data['Index'] = range(len(self.history_data))
+
+        # Preserve the data length
+        self.data_length = len(self.history_data)
+
+    def __del__(self):
+        del self.history_data
+
+    def setup(self, stock_id, nation):
+        self.nation = nation
+        self.stock_id = stock_id
+
+    def restore_price(self, v):
+        return v * (self.max_price - self.min_price) + self.min_price
+
+    def ratio_to_price(self, ref_date, ref_field, ratio_array):
+        ref_date = self._get_last_exist_date(ref_date - timedelta(1))
+        start_price = self.history_data.at[str(ref_date), ref_field]
+        fixed_ratio_array = ratio_array * 0.2 + 0.9
+        price_array = np.zeros(shape=ratio_array.shape)
+        price_array[0] = start_price * fixed_ratio_array[0]
+        for i in range(1, len(price_array)):
+            price_array[i] = price_array[i-1] * fixed_ratio_array[i]
+
+        return self.restore_price(price_array)
+
+
+    # internal data handling
+    def _get_first_exist_date(self, date):
+
+        available_date = date
+        while (not (self.history_data.index == str(available_date)).any()):
+            
+            available_date += timedelta(1)
+            if (available_date > self.default_end_date):
+                # There is no legal date
+                print("Input date is not available")
+                return None
+
+        return available_date
+
+    # internal data handling
+    def _get_last_exist_date(self, date):
+
+        available_date = date
+        while (not (self.history_data.index == str(available_date)).any()):
+            
+            available_date -= timedelta(1)
+            if (available_date < self.default_start_date):
+                # There is no legal date
+                print("Input date is not available")
+                return None
+
+        return available_date
+
+    # internal data handling
+    def _get_range_data(self, start_date=None, end_date=None):
+
+        if not start_date:
+            start_date = self.default_start_date
+
+        if not end_date:
+            end_date = self.default_end_date
+
+        start_date = self._get_first_exist_date(start_date)
+        end_date = self._get_last_exist_date(end_date)
+
+        start_index = self.history_data.at[str(start_date), 'Index']
+        end_index = self.history_data.at[str(end_date), 'Index']
+
+        return self.history_data[start_index:end_index]
+
+    def _convert_to_training_data(self, data, main_field_only):
+
+        if (main_field_only):
+            return data[self.main_field].to_numpy()
+
+        return np.stack([data[field].to_numpy() for field in self.field_list], axis=1)
+
+
+    def get_data_with_start_date(self, start_date, count, main_field_only):
+
+        data = self._get_range_data(start_date=start_date)[:count]
+
+        return self._convert_to_training_data(data, main_field_only)
+
+    def get_data_with_end_date(self, end_date, count, main_field_only):
+
+        data = self._get_range_data(end_date=end_date)[-count:]
+        
+        return self._convert_to_training_data(data, main_field_only)
+
+
+    # This function return series of stock data for training or evaluation
+    # start_date: (datetime) the start date of first data
+    # fit_length: (int) the length of each data
+    # period: (int) the interval of start dates of each data
+    # count: (int) data count
+    def get_training_data(self, start_date, fit_length, eval_length, period, count):
+
+        orig_data_list = self._get_range_data(start_date)
+
+        data_source_count = len(orig_data_list)
+        required_data_count = period * count + fit_length + eval_length
+
+        # Only keep necessary data and drop others
+        if (required_data_count <= data_source_count):
+            data_list = orig_data_list[0:required_data_count]
+        else:
+            required_data_count = data_source_count
+
+        # Array of final output
+        data_list_all_field = []
+        data_list_certain_field = []
+
+        for i in range(count):
+            fit_range = (i * period, i * period + fit_length)
+            eval_range = (fit_range[1], fit_range[1] + eval_length)
+            
+            if eval_range[1] > data_source_count:
+                # The index is out of range
+                break
+            
+            # data_all = np.stack([data_list[field][fit_range[0]:fit_range[1]].to_numpy() for field in self.field_list], axis=1)
+            data_all = self._convert_to_training_data(data_list[fit_range[0]:fit_range[1]], False)
+            data_list_all_field.append(data_all)
+
+            # data_field = data_list[self.main_field][eval_range[0]:eval_range[1]].to_numpy()
+            data_field = self._convert_to_training_data(data_list[eval_range[0]:eval_range[1]], True)
+            data_list_certain_field.append(data_field)
+
+        data_array_all_field = np.stack(data_list_all_field, axis=0)
+        data_array_certain_field = np.stack(data_list_certain_field, axis=0)
+
+        #return (data_array_all_field, data_array_certain_field, orig_data_list.axes[0][required_data_count])
+        return (data_array_all_field, data_array_certain_field, data_list.axes[0])
+
+    
