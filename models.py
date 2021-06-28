@@ -32,7 +32,7 @@ class StockModel:
         self.model.compile(loss='mean_squared_error',
                     optimizer='adamax', metrics=['accuracy'])
 
-        self.model.summary()
+        # self.model.summary()
         
     def __del__(self):
         if self.model is not None:
@@ -75,3 +75,6 @@ class StockModel:
 
     def save_to_file(self, file_name):
         self.model.save(file_name)
+
+    def print_summary(self):
+        self.model.summary()

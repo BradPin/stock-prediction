@@ -1,1 +1,126 @@
 
+# system
+from datetime import date, datetime
+from datetime import timedelta
+from os import path
+
+# math
+import math
+import numpy as np
+
+# lib
+from data_manager import DataManager
+from models import StockModel
+from model_settings import ModelSettings
+
+class Assets:
+
+    def __init__(self) -> None:
+        self.deposit = 50000.0   # K
+        self.own_stock = {}
+        for stock_id in ModelSettings.STOCK_ID_LIST:
+            self.own_stock[stock_id] = 0
+
+    def _buy_stock(self, stock_id, price, number):
+        self.deposit -= price * number
+        self.own_stock[stock_id] += number
+
+    def _sell_stock(self, stock_id, price, number):
+        self.deposit += price * number
+        self.own_stock[stock_id] -= number
+
+    def buy_all(self, stock_id, price):
+        number = math.floor(self.deposit / price)
+        self._buy_stock(stock_id, price, number)
+
+        return number
+
+    def sell_all(self, stock_id, price):
+        number = self.own_stock[stock_id]
+        self._sell_stock(stock_id, price, number)
+
+        return number
+
+    def can_buy(self, price):
+        return self.deposit > price
+
+    def can_sell(self, stock_id):
+        return self.own_stock[stock_id] > 0
+
+
+def calculate_decision(first_price, price_list) -> int:
+
+    count = 0
+
+    for i in range(len(price_list)):
+        ratio = price_list[i] / first_price - 1.0
+
+        threshold = 0.02 + 0.003 * i
+
+        if (ratio > threshold):
+            count += 1
+        elif (ratio < -threshold):
+            count -= 1
+
+        if (count > 2):
+            return -1
+        if (count < -2):
+            return 1
+
+    return 0
+
+
+
+def main():
+
+    op_date = ModelSettings.EVALUATION_DATE
+    END_DATE = date.today()
+
+    STOCK_ID = 2454    
+    data_manager = DataManager(STOCK_ID)
+    my_assets = Assets()
+    
+    test_data = data_manager.get_training_data(
+        start_date=ModelSettings.TRAINING_DATE, 
+        fit_length=ModelSettings.FIT_LENGTH, 
+        eval_length=ModelSettings.EVAL_LEGNTH, 
+        period=ModelSettings.PERIOD, 
+        count=ModelSettings.COUNT )
+
+    input_shape = test_data[0].shape[1:]
+    output_length = test_data[1].shape[1]
+
+    model = StockModel(input_shape, output_length)
+    model_file_name = ModelSettings.get_load_name(STOCK_ID)
+    model.load_from_file(model_file_name)
+
+    print("Successfully load stock model")
+
+    price = 0
+    while (op_date <= END_DATE):
+        if (data_manager.has_data(op_date)): # It's a dealing day
+            price = data_manager.get_raw_close_data(op_date)
+
+            evaluate_input = data_manager.get_data_with_end_date(op_date, ModelSettings.FIT_LENGTH, False)
+            prediction = model.predict_single_data(evaluate_input)
+            restored_price = data_manager.ratio_to_price(op_date+timedelta(1), 'Adj Close', prediction)
+
+            decision = calculate_decision(price, restored_price)
+
+            if (decision > 0 and my_assets.can_buy(price)):
+                number = my_assets.buy_all(STOCK_ID, price)
+                print('=== [%s] Buy %d stock %d with price %f. Left deposit %f==='%(op_date, number, STOCK_ID, price, my_assets.deposit))
+            elif (decision < 0 and my_assets.can_sell(STOCK_ID)):
+                number = my_assets.sell_all(STOCK_ID, price)
+                print('=== [%s] Sell %d stock %d with price %f. Left deposit %f==='%(op_date, number, STOCK_ID, price, my_assets.deposit))
+
+        op_date += timedelta(1)
+    
+    my_assets.sell_all(STOCK_ID, price)
+
+    print('The final deposit: %f'%(my_assets.deposit))
+
+
+if __name__ == '__main__':
+    main()
+

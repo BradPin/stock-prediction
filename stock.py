@@ -12,17 +12,20 @@ import matplotlib.pyplot as plt
 # lib
 from data_manager import DataManager
 from models import StockModel
+from model_settings import ModelSettings
 
 def main():
 
     ### settings ###
     STOCK_ID = 2454
-    TRAINING_DATE = date(2006, 1, 1)
-    FIT_LENGTH = 150
-    EVAL_LEGNTH = 20
-    PERIOD = 1
-    COUNT = 3500
-    BATCH_SIZE = 20
+
+    TRAINING_DATE = ModelSettings.TRAINING_DATE
+    FIT_LENGTH = ModelSettings.FIT_LENGTH
+    EVAL_LEGNTH = ModelSettings.EVAL_LEGNTH
+    PERIOD = ModelSettings.PERIOD
+    COUNT = ModelSettings.COUNT
+    BATCH_SIZE = ModelSettings.BATCH_SIZE
+    #EPOCHS = ModelSettings.EPOCHS
     EPOCHS = 100
 
     PREDICT_DATE = date.today()
@@ -42,6 +45,7 @@ def main():
 
     ### setup training model structure ###
     model = StockModel(input_shape, output_length)
+    model.print_summary()
 
     ### train / load model ###
     str = input('Load existing model?(Y/n)')
@@ -102,7 +106,7 @@ def main():
         except:
             print('Cannot convert input string to date, please input again.')
         else:
-            evaluate_input = data_manager.get_data_with_end_date(evaluate_date, FIT_LENGTH, False)
+            evaluate_input = data_manager.get_data_with_end_date(evaluate_date-timedelta(1), FIT_LENGTH, False)
             evaluate_ground_truth = data_manager.get_data_with_start_date(evaluate_date, EVAL_LEGNTH, True)
             # model.predict_and_compare(evaluate_input, evaluate_ground_truth)
             prediction = model.predict_single_data(evaluate_input)

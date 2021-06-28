@@ -12,24 +12,22 @@ import numpy as np
 class DataManager:
 
     # Settings (with default value)
-    nation = 'TW'
-    stock_id = 2330
     field_list = ['High', 'Low', 'Open', 'Close', 'Adj Close', 'Ratio', 'K', 'D', 'Volume']
     price_field_list = ['High', 'Low', 'Open', 'Close', 'Adj Close']
     volume_field_list = ['Volume']
     main_field = 'Ratio'
 
-    # Public values
-    max_price = 0
-    min_price = 0
-    max_volume = 0
-    min_volume = 0
-    data_length = 0
+    # # Public values
+    # max_price = 0
+    # min_price = 0
+    # max_volume = 0
+    # min_volume = 0
+    # data_length = 0
 
-    # Private variables
-    history_data = None         # initialized in __init__
-    default_start_date = None
-    default_end_date = None
+    # # Private variables
+    # history_data = None         # initialized in __init__
+    # default_start_date = None
+    # default_end_date = None
 
     def __init__(self, stock_id, nation='TW'):
         
@@ -44,6 +42,9 @@ class DataManager:
             'yahoo', 
             start=self.default_start_date, 
             end=self.default_end_date)
+
+        # Backup raw data
+        self.history_data['Raw Close'] = self.history_data['Adj Close']
 
         # Up-down ratio
         price_list = self.history_data['Adj Close']
@@ -157,7 +158,7 @@ class DataManager:
         start_index = self.history_data.at[str(start_date), 'Index']
         end_index = self.history_data.at[str(end_date), 'Index']
 
-        return self.history_data[start_index:end_index]
+        return self.history_data[start_index:end_index + 1]
 
     def _convert_to_training_data(self, data, main_field_only):
 
@@ -178,6 +179,13 @@ class DataManager:
         data = self._get_range_data(end_date=end_date)[-count:]
         
         return self._convert_to_training_data(data, main_field_only)
+
+    def has_data(self, date) -> bool:
+        return (self.history_data.index == str(date)).any()
+
+    def get_raw_close_data(self, date):
+        return self.history_data.at[str(date), 'Raw Close']
+
 
 
     # This function return series of stock data for training or evaluation
