@@ -38,7 +38,7 @@ class DataManager:
 
         # Preload the whole stock history
         self.history_data = pdr.DataReader(
-            str(self.stock_id) + '.' + self.nation,
+            self.stock_id + '.' + self.nation,
             'yahoo', 
             start=self.default_start_date, 
             end=self.default_end_date)

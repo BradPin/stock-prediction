@@ -16,7 +16,7 @@ from model_settings import ModelSettings
 class Assets:
 
     def __init__(self) -> None:
-        self.deposit = 50000.0   # K
+        self.deposit = 100000.0   # K
         self.own_stock = {}
         for stock_id in ModelSettings.STOCK_ID_LIST:
             self.own_stock[stock_id] = 0
@@ -26,7 +26,7 @@ class Assets:
         self.own_stock[stock_id] += number
 
     def _sell_stock(self, stock_id, price, number):
-        self.deposit += price * number
+        self.deposit += price * number * 0.995
         self.own_stock[stock_id] -= number
 
     def buy_all(self, stock_id, price):
@@ -55,17 +55,21 @@ def calculate_decision(first_price, price_list) -> int:
     for i in range(len(price_list)):
         ratio = price_list[i] / first_price - 1.0
 
-        threshold = 0.02 + 0.003 * i
+        # threshold = 0.03 + 0.001 * i
+        # threshold = 0.03
+        threshold = 0.01 + 0.001 * i
 
         if (ratio > threshold):
             count += 1
         elif (ratio < -threshold):
             count -= 1
+        else:
+            count = 0
 
         if (count > 2):
-            return -1
-        if (count < -2):
             return 1
+        if (count < -2):
+            return -1
 
     return 0
 
@@ -73,10 +77,14 @@ def calculate_decision(first_price, price_list) -> int:
 
 def main():
 
+    # op_date = ModelSettings.EVALUATION_DATE
+    # END_DATE = date.today()
+    # op_date = date(2017, 1, 1)
+    # END_DATE = ModelSettings.EVALUATION_DATE
     op_date = ModelSettings.EVALUATION_DATE
-    END_DATE = date.today()
+    END_DATE = op_date + timedelta(365) # 4 years
 
-    STOCK_ID = 2454    
+    STOCK_ID = '6213'  
     data_manager = DataManager(STOCK_ID)
     my_assets = Assets()
     
@@ -109,16 +117,24 @@ def main():
 
             if (decision > 0 and my_assets.can_buy(price)):
                 number = my_assets.buy_all(STOCK_ID, price)
-                print('=== [%s] Buy %d stock %d with price %f. Left deposit %f==='%(op_date, number, STOCK_ID, price, my_assets.deposit))
+                print('=== [%s] Buy %d stock %s with price %f. Left deposit %f==='%(op_date, number, STOCK_ID, price, my_assets.deposit))
             elif (decision < 0 and my_assets.can_sell(STOCK_ID)):
                 number = my_assets.sell_all(STOCK_ID, price)
-                print('=== [%s] Sell %d stock %d with price %f. Left deposit %f==='%(op_date, number, STOCK_ID, price, my_assets.deposit))
+                print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_date, number, STOCK_ID, price, my_assets.deposit))
 
         op_date += timedelta(1)
     
-    my_assets.sell_all(STOCK_ID, price)
+    number = my_assets.sell_all(STOCK_ID, price)
+    print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_date, number, STOCK_ID, price, my_assets.deposit))
 
     print('The final deposit: %f'%(my_assets.deposit))
+    
+    first_price = data_manager.get_raw_close_data(ModelSettings.EVALUATION_DATE)
+    last_price = price
+
+    print('The stock price %s: %f%%'%(
+        'increased' if last_price > first_price else 'decreased', 
+        (last_price - first_price) / first_price * 100.0 ))
 
 
 if __name__ == '__main__':

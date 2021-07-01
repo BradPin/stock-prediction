@@ -17,7 +17,7 @@ from model_settings import ModelSettings
 def main():
 
     ### settings ###
-    STOCK_ID = 2454
+    STOCK_ID = '2454'
 
     TRAINING_DATE = ModelSettings.TRAINING_DATE
     FIT_LENGTH = ModelSettings.FIT_LENGTH
@@ -26,7 +26,7 @@ def main():
     COUNT = ModelSettings.COUNT
     BATCH_SIZE = ModelSettings.BATCH_SIZE
     #EPOCHS = ModelSettings.EPOCHS
-    EPOCHS = 100
+    EPOCHS = 1
 
     PREDICT_DATE = date.today()
 
@@ -50,7 +50,8 @@ def main():
     ### train / load model ###
     str = input('Load existing model?(Y/n)')
     do_model_fitting = True
-    model_file_name = './model/model%d_%s_%d_%d_%d_%d_%d_%d.mdl'%(STOCK_ID, TRAINING_DATE, FIT_LENGTH, EVAL_LEGNTH, PERIOD, COUNT, BATCH_SIZE, EPOCHS)
+    # model_file_name = './model/model%s_%s_%d_%d_%d_%d_%d_%d.mdl'%(STOCK_ID, TRAINING_DATE, FIT_LENGTH, EVAL_LEGNTH, PERIOD, COUNT, BATCH_SIZE, EPOCHS)
+    model_file_name = ModelSettings.get_load_name(STOCK_ID)
     if (str.lower() != 'n'):
         if (path.exists(model_file_name)):
             model.load_from_file(model_file_name)

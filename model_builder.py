@@ -32,7 +32,7 @@ class ModelBuilder:
 
         build_date = date.today()
 
-        print('\n========================= Ready to build %d model in %s =========================\n'%(stock_id, build_date))
+        print('\n========================= Ready to build %s model in %s =========================\n'%(stock_id, build_date))
 
         data_manager = DataManager(stock_id)
 
@@ -51,10 +51,10 @@ class ModelBuilder:
 
         ### train model ###
         end_date = test_data[2][-1].date()
-        #model_file_name = './model/model%d_%s_%s_%s.mdl'%(stock_id, self.training_date, build_date, self.version)
+        #model_file_name = './model/model%s_%s_%s_%s.mdl'%(stock_id, self.training_date, build_date, self.version)
         model_file_name = ModelSettings.get_save_name(stock_id, self.training_date, end_date)
         
-        model.fit(test_data[0], test_data[1], batch_size=self.batch_size, epochs=self.epochs, verbose=0)
+        model.fit(test_data[0], test_data[1], batch_size=self.batch_size, epochs=self.epochs, verbose=1)
         model.evaluate(test_data[0], test_data[1])
         model.save_to_file(model_file_name)
 
@@ -73,9 +73,9 @@ class ModelBuilder:
                     try:
                         self.run_stock(stock_id)
                     except:
-                        print('An error occurs while executing stock %d. Skipped!'%(stock_id))
-                time.sleep(30 if not DEBUG_MODE else 1)
-            time.sleep(3600 if not DEBUG_MODE else 1)
+                        print('An error occurs while executing stock %s. Skipped!'%(stock_id))
+                time.sleep(5 if not DEBUG_MODE else 1)
+            time.sleep(60 if not DEBUG_MODE else 1)
 
 
 if __name__ == '__main__':
