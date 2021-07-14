@@ -12,14 +12,11 @@ import matplotlib.pyplot as plt
 #time
 import datetime as datetime
 
-#Prophet
-from fbprophet import Prophet
+import yfinance as yf
 
 
-from sklearn import metrics
-
-
-data_list = pdr.DataReader("2330.TW","yahoo",start="2021-01-01")
+#data_list = pdr.DataReader("2330.TW","yahoo",start="2021-01-01")
+data_list = yf.download("2330.TW", start="2021-01-01")
 
 
 #plt.style.use('ggplot')

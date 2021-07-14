@@ -3,8 +3,8 @@ from datetime import date
 from datetime import timedelta
 
 # get data
-import pandas as pd
 import pandas_datareader as pdr
+import yfinance as yf
 
 # math
 import numpy as np
@@ -37,11 +37,16 @@ class DataManager:
         self.default_end_date = date.today()
 
         # Preload the whole stock history
-        self.history_data = pdr.DataReader(
+        self.history_data = yf.download(
             self.stock_id + '.' + self.nation,
-            'yahoo', 
             start=self.default_start_date, 
             end=self.default_end_date)
+
+        # Fix the start date and end date for fitting the actual data
+        first_timestamp = self.history_data.index[0]
+        final_timestamp = self.history_data.index[-1]
+        self.default_start_date = date(first_timestamp.year, first_timestamp.month, first_timestamp.day)
+        self.default_end_date = date(final_timestamp.year, final_timestamp.month, final_timestamp.day)
 
         # Backup raw data
         self.history_data['Raw Close'] = self.history_data['Adj Close']
@@ -170,15 +175,30 @@ class DataManager:
 
     def get_data_with_start_date(self, start_date, count, main_field_only):
 
+        if start_date > self.default_end_date:
+            return None
+
         data = self._get_range_data(start_date=start_date)[:count]
 
         return self._convert_to_training_data(data, main_field_only)
 
     def get_data_with_end_date(self, end_date, count, main_field_only):
+        
+        if end_date < self.default_start_date:
+            return None
 
         data = self._get_range_data(end_date=end_date)[-count:]
         
         return self._convert_to_training_data(data, main_field_only)
+
+    def get_data_with_range_date(self, start_date, end_date, main_field_only):
+        
+        if start_date > self.default_end_date or end_date < self.default_start_date:
+            return None
+
+        data = self._get_range_data(start_date=start_date, end_date=end_date)
+        
+        return self._convert_to_training_data(data, main_field_only)        
 
     def has_data(self, date) -> bool:
         return (self.history_data.index == str(date)).any()
@@ -189,32 +209,42 @@ class DataManager:
 
 
     # This function return series of stock data for training or evaluation
-    # start_date: (datetime) the start date of first data
+    # start_date: (datetime) the start date of retrieved data
+    # end_date: (datetime) the end date of retrieved data
     # fit_length: (int) the length of each data
     # period: (int) the interval of start dates of each data
-    # count: (int) data count
-    def get_training_data(self, start_date, fit_length, eval_length, period, count):
+    # count: (int) specify the maximum used data count. Use 'None' to ignore this option.
+    def get_training_and_evaluation_data(self, start_date, end_date, fit_length, eval_length, period, count=None):
+        
+        if start_date > self.default_end_date or end_date < self.default_start_date:
+            return None
 
-        orig_data_list = self._get_range_data(start_date)
+        orig_data_list = self._get_range_data(start_date, end_date)
 
         data_source_count = len(orig_data_list)
-        required_data_count = period * count + fit_length + eval_length
 
-        # Only keep necessary data and drop others
-        if (required_data_count <= data_source_count):
-            data_list = orig_data_list[0:required_data_count]
+        if (count is None):
+            used_data_count = data_source_count
+            data_list = orig_data_list
         else:
-            required_data_count = data_source_count
+            used_data_count = period * count + fit_length + eval_length
+
+            # Only keep necessary data and drop others
+            if (used_data_count <= data_source_count):
+                data_list = orig_data_list[0:used_data_count]
+            else:
+                used_data_count = data_source_count
+                data_list = orig_data_list
 
         # Array of final output
         data_list_all_field = []
         data_list_certain_field = []
 
-        for i in range(count):
+        for i in range(used_data_count):
             fit_range = (i * period, i * period + fit_length)
             eval_range = (fit_range[1], fit_range[1] + eval_length)
             
-            if eval_range[1] > data_source_count:
+            if eval_range[1] > used_data_count:
                 # The index is out of range
                 break
             
@@ -231,5 +261,6 @@ class DataManager:
 
         #return (data_array_all_field, data_array_certain_field, orig_data_list.axes[0][required_data_count])
         return (data_array_all_field, data_array_certain_field, data_list.axes[0])
+        
 
     

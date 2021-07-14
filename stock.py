@@ -19,29 +19,32 @@ def main():
     ### settings ###
     STOCK_ID = '2454'
 
-    TRAINING_DATE = ModelSettings.TRAINING_DATE
+    TRAINING_START_DATE = ModelSettings.TRAINING_START_DATE
+    TRAINING_END_DATE = ModelSettings.TRAINING_END_DATE
     FIT_LENGTH = ModelSettings.FIT_LENGTH
     EVAL_LEGNTH = ModelSettings.EVAL_LEGNTH
     PERIOD = ModelSettings.PERIOD
-    COUNT = ModelSettings.COUNT
+    # COUNT = ModelSettings.COUNT
     BATCH_SIZE = ModelSettings.BATCH_SIZE
-    #EPOCHS = ModelSettings.EPOCHS
-    EPOCHS = 1
+    # EPOCHS = ModelSettings.EPOCHS
+    EPOCHS = 20
 
     PREDICT_DATE = date.today()
 
     ### data handling ###
     data_manager = DataManager(STOCK_ID)
 
-    test_data = data_manager.get_training_data(
-        start_date=TRAINING_DATE, 
+    test_data = data_manager.get_training_and_evaluation_data(
+        start_date=TRAINING_START_DATE, 
+        end_date=TRAINING_END_DATE,
         fit_length=FIT_LENGTH, 
         eval_length=EVAL_LEGNTH, 
-        period=PERIOD, 
-        count=COUNT )
+        period=PERIOD,
+        count=None)
 
     input_shape = test_data[0].shape[1:]
     output_length = test_data[1].shape[1]
+    trainging_data_count = test_data[0].shape[0]
 
     ### setup training model structure ###
     model = StockModel(input_shape, output_length)
@@ -50,7 +53,7 @@ def main():
     ### train / load model ###
     str = input('Load existing model?(Y/n)')
     do_model_fitting = True
-    # model_file_name = './model/model%s_%s_%d_%d_%d_%d_%d_%d.mdl'%(STOCK_ID, TRAINING_DATE, FIT_LENGTH, EVAL_LEGNTH, PERIOD, COUNT, BATCH_SIZE, EPOCHS)
+    # model_file_name = './model/model%s_%s_%d_%d_%d_%d_%d_%d.mdl'%(STOCK_ID, TRAINING_START_DATE, FIT_LENGTH, EVAL_LEGNTH, PERIOD, COUNT, BATCH_SIZE, EPOCHS)
     model_file_name = ModelSettings.get_load_name(STOCK_ID)
     if (str.lower() != 'n'):
         if (path.exists(model_file_name)):
@@ -85,7 +88,7 @@ def main():
 
     ### test results with training data (it should have high accuracy) ###
     while (True):
-        str = input('Select an index(0 to %d, n=next):'%(COUNT-1))
+        str = input('Select an index(0 to %d, n=next):'%(trainging_data_count-1))
         if (str == '' or str.lower() == 'n'):
             break
         prediction = model.predict_multi_data(test_data[0])

@@ -19,11 +19,12 @@ DEBUG_MODE = False
 class ModelBuilder:
     
     def __init__(self) -> None:
-        self.training_date = ModelSettings.TRAINING_DATE
+        self.training_start_date = ModelSettings.TRAINING_START_DATE
+        self.training_end_date = ModelSettings.TRAINING_END_DATE
         self.fit_length = ModelSettings.FIT_LENGTH
         self.eval_length = ModelSettings.EVAL_LEGNTH
         self.period = ModelSettings.PERIOD
-        self.count = ModelSettings.COUNT
+        # self.count = ModelSettings.COUNT
         self.batch_size = ModelSettings.BATCH_SIZE
         self.epochs = ModelSettings.EPOCHS if not DEBUG_MODE else 1
         self.stock_id_list = ModelSettings.STOCK_ID_LIST
@@ -32,16 +33,21 @@ class ModelBuilder:
 
         build_date = date.today()
 
-        print('\n========================= Ready to build %s model in %s =========================\n'%(stock_id, build_date))
+        print('\n========================= Building %s model in %s =========================\n'%(stock_id, build_date))
 
         data_manager = DataManager(stock_id)
 
-        test_data = data_manager.get_training_data(
-            start_date=self.training_date, 
+        test_data = data_manager.get_training_and_evaluation_data(
+            start_date=self.training_start_date, 
+            end_date=self.training_end_date,
             fit_length=self.fit_length, 
             eval_length=self.eval_length, 
             period=self.period, 
-            count=self.count )
+            count=None )
+
+        if test_data == None:
+            print("This request date for this stock is not available. Just skipped!")
+            return
 
         input_shape = test_data[0].shape[1:]
         output_length = test_data[1].shape[1]
@@ -51,14 +57,14 @@ class ModelBuilder:
 
         ### train model ###
         end_date = test_data[2][-1].date()
-        #model_file_name = './model/model%s_%s_%s_%s.mdl'%(stock_id, self.training_date, build_date, self.version)
-        model_file_name = ModelSettings.get_save_name(stock_id, self.training_date, end_date)
+        #model_file_name = './model/model%s_%s_%s_%s.mdl'%(stock_id, self.training_start_date, build_date, self.version)
+        model_file_name = ModelSettings.get_save_name(stock_id, self.training_start_date, end_date)
         
         model.fit(test_data[0], test_data[1], batch_size=self.batch_size, epochs=self.epochs, verbose=1)
         model.evaluate(test_data[0], test_data[1])
         model.save_to_file(model_file_name)
 
-        print('Training model is saved to %s'%(model_file_name))
+        print('Done! Training model is saved to %s'%(model_file_name))
 
         del model
         del data_manager

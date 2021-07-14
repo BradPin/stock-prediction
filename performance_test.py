@@ -79,17 +79,18 @@ def main():
 
     # op_date = ModelSettings.EVALUATION_DATE
     # END_DATE = date.today()
-    # op_date = date(2017, 1, 1)
+    op_date = date(2014, 1, 1)
     # END_DATE = ModelSettings.EVALUATION_DATE
-    op_date = ModelSettings.EVALUATION_DATE
     END_DATE = op_date + timedelta(365) # 4 years
 
-    STOCK_ID = '6213'  
+    STOCK_ID = '2454'  
     data_manager = DataManager(STOCK_ID)
     my_assets = Assets()
     
-    test_data = data_manager.get_training_data(
-        start_date=ModelSettings.TRAINING_DATE, 
+    # TODO: The reason of getting this data is only for the input/output shape of training model.
+    #       It should be removed and use other reasonable solution for it.
+    test_data = data_manager.get_training_and_evaluation_data(
+        start_date=ModelSettings.TRAINING_START_DATE, 
         fit_length=ModelSettings.FIT_LENGTH, 
         eval_length=ModelSettings.EVAL_LEGNTH, 
         period=ModelSettings.PERIOD, 

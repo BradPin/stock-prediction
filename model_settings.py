@@ -4,17 +4,18 @@ from os import path
 
 class ModelSettings:
 
-    version = 'v0.0.4'
+    version = 'v0.1.0'
     
-    TRAINING_DATE = date(2006, 1, 1)
+    TRAINING_START_DATE = date(2006, 1, 1)
+    TRAINING_END_DATE = date(2013, 12, 31)
     # EVALUATION_DATE = date(2018, 11, 16)
-    EVALUATION_DATE = date(2013, 12, 24)
+    EVALUATION_DATE = date(2014, 1, 1)
     
     FIT_LENGTH = 150
     EVAL_LEGNTH = 20
     PERIOD = 1
     # COUNT = 3000
-    COUNT = 1800
+    # COUNT = 1800
     BATCH_SIZE = 20
     EPOCHS = 2000
     # EPOCHS = 500
