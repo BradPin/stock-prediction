@@ -17,7 +17,7 @@ from model_settings import ModelSettings
 def main():
 
     ### settings ###
-    STOCK_ID = '2454'
+    STOCK_ID = '2412'
 
     TRAINING_START_DATE = ModelSettings.TRAINING_START_DATE
     TRAINING_END_DATE = ModelSettings.TRAINING_END_DATE

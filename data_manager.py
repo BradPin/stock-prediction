@@ -7,6 +7,7 @@ import pandas_datareader as pdr
 import yfinance as yf
 
 # math
+import math
 import numpy as np
 
 class DataManager:
@@ -47,6 +48,14 @@ class DataManager:
         final_timestamp = self.history_data.index[-1]
         self.default_start_date = date(first_timestamp.year, first_timestamp.month, first_timestamp.day)
         self.default_end_date = date(final_timestamp.year, final_timestamp.month, final_timestamp.day)
+
+        # Remove the broken data
+        row_to_remove = []
+        for index in self.history_data.index:
+            if(math.isnan(self.history_data['Adj Close'][index])):
+                row_to_remove.append(index)
+
+        self.history_data = self.history_data.drop(row_to_remove)
 
         # Backup raw data
         self.history_data['Raw Close'] = self.history_data['Adj Close']
