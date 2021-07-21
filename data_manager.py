@@ -10,6 +10,9 @@ import yfinance as yf
 import math
 import numpy as np
 
+# utils
+from utils import Utils
+
 class DataManager:
 
     # Settings (with default value)
@@ -223,7 +226,7 @@ class DataManager:
     # fit_length: (int) the length of each data
     # period: (int) the interval of start dates of each data
     # count: (int) specify the maximum used data count. Use 'None' to ignore this option.
-    def get_training_and_evaluation_data(self, start_date, end_date, fit_length, eval_length, period, count=None):
+    def get_training_and_evaluation_data(self, start_date, end_date, fit_length, eval_length, period, output_type, count=None):
         
         if start_date > self.default_end_date or end_date < self.default_start_date:
             return None
@@ -257,18 +260,22 @@ class DataManager:
                 # The index is out of range
                 break
             
-            # data_all = np.stack([data_list[field][fit_range[0]:fit_range[1]].to_numpy() for field in self.field_list], axis=1)
             data_all = self._convert_to_training_data(data_list[fit_range[0]:fit_range[1]], False)
             data_list_all_field.append(data_all)
 
-            # data_field = data_list[self.main_field][eval_range[0]:eval_range[1]].to_numpy()
             data_field = self._convert_to_training_data(data_list[eval_range[0]:eval_range[1]], True)
-            data_list_certain_field.append(data_field)
+            if (output_type == 'Trend'):
+                data_list_certain_field.append(data_field)
+            elif (output_type == 'Decision'):
+                ratio_list = Utils.restore_ratio_list(data_field)
+                decision = Utils.convert_ratio_to_decision(ratio_list)
+                data_list_certain_field.append(decision)
+            else:
+                raise NameError('There is no such type %s'%(output_type))
 
         data_array_all_field = np.stack(data_list_all_field, axis=0)
         data_array_certain_field = np.stack(data_list_certain_field, axis=0)
 
-        #return (data_array_all_field, data_array_certain_field, orig_data_list.axes[0][required_data_count])
         return (data_array_all_field, data_array_certain_field, data_list.axes[0])
         
 

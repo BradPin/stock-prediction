@@ -17,7 +17,7 @@ from model_settings import ModelSettings
 def main():
 
     ### settings ###
-    STOCK_ID = '2412'
+    STOCK_ID = '2379'
 
     TRAINING_START_DATE = ModelSettings.TRAINING_START_DATE
     TRAINING_END_DATE = ModelSettings.TRAINING_END_DATE
@@ -40,14 +40,16 @@ def main():
         fit_length=FIT_LENGTH, 
         eval_length=EVAL_LEGNTH, 
         period=PERIOD,
-        count=None)
+        output_type='Trend',
+        count=None,
+        )
 
     input_shape = test_data[0].shape[1:]
     output_length = test_data[1].shape[1]
     trainging_data_count = test_data[0].shape[0]
 
     ### setup training model structure ###
-    model = StockModel(input_shape, output_length)
+    model = StockModel(input_shape, output_length, type=StockModel.ModelType.Trend)
     model.print_summary()
 
     ### train / load model ###

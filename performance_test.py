@@ -6,12 +6,15 @@ from os import path
 
 # math
 import math
+from utils import Utils
 import numpy as np
+from tensorflow.python.keras.engine.training import Model
 
 # lib
 from data_manager import DataManager
 from models import StockModel
 from model_settings import ModelSettings
+from utils import Utils
 
 class Assets:
 
@@ -55,9 +58,9 @@ def calculate_decision(first_price, price_list) -> int:
     for i in range(len(price_list)):
         ratio = price_list[i] / first_price - 1.0
 
-        # threshold = 0.03 + 0.001 * i
+        threshold = 0.03 + 0.001 * i
         # threshold = 0.03
-        threshold = 0.01 + 0.001 * i
+        # threshold = 0.01 + 0.001 * i
 
         if (ratio > threshold):
             count += 1
@@ -68,7 +71,7 @@ def calculate_decision(first_price, price_list) -> int:
 
         if (count > 2):
             return 1
-        if (count < -2):
+        if (count < -5):
             return -1
 
     return 0
@@ -77,44 +80,53 @@ def calculate_decision(first_price, price_list) -> int:
 
 def main():
 
-    # op_date = ModelSettings.EVALUATION_DATE
-    # END_DATE = date.today()
-    op_date = date(2014, 1, 1)
-    # END_DATE = ModelSettings.EVALUATION_DATE
-    END_DATE = op_date + timedelta(365) # 4 years
+    op_date = ModelSettings.EVALUATION_DATE #- timedelta(365)
+    END_DATE = op_date + timedelta(365) # 1 years
 
-    STOCK_ID = '2454'  
+    STOCK_ID = '2330'  
     data_manager = DataManager(STOCK_ID)
     my_assets = Assets()
     
     # TODO: The reason of getting this data is only for the input/output shape of training model.
     #       It should be removed and use other reasonable solution for it.
     test_data = data_manager.get_training_and_evaluation_data(
-        start_date=ModelSettings.TRAINING_START_DATE, 
+        start_date=ModelSettings.TRAINING_START_DATE,
+        end_date=ModelSettings.TRAINING_END_DATE,
         fit_length=ModelSettings.FIT_LENGTH, 
         eval_length=ModelSettings.EVAL_LEGNTH, 
-        period=ModelSettings.PERIOD, 
-        count=ModelSettings.COUNT )
+        period=ModelSettings.PERIOD,
+        output_type=ModelSettings.MODEL_TYPE
+        )
 
     input_shape = test_data[0].shape[1:]
     output_length = test_data[1].shape[1]
 
-    model = StockModel(input_shape, output_length)
+    model = StockModel(input_shape, output_length, type=ModelSettings.MODEL_TYPE)
     model_file_name = ModelSettings.get_load_name(STOCK_ID)
     model.load_from_file(model_file_name)
 
     print("Successfully load stock model")
 
     price = 0
+    first_price = -1
     while (op_date <= END_DATE):
         if (data_manager.has_data(op_date)): # It's a dealing day
             price = data_manager.get_raw_close_data(op_date)
 
+            # record the first price
+            if (first_price < 0):
+                first_price = price
+
             evaluate_input = data_manager.get_data_with_end_date(op_date, ModelSettings.FIT_LENGTH, False)
             prediction = model.predict_single_data(evaluate_input)
-            restored_price = data_manager.ratio_to_price(op_date+timedelta(1), 'Adj Close', prediction)
 
-            decision = calculate_decision(price, restored_price)
+            if (ModelSettings.MODEL_TYPE == 'Trend'):
+                restored_price = data_manager.ratio_to_price(op_date+timedelta(1), 'Adj Close', prediction)
+
+                # decision = calculate_decision(price, restored_price)
+                decision = Utils.make_decision_by_price(price, restored_price)
+            elif (ModelSettings.MODEL_TYPE == 'Decision'):
+                decision = np.argmax(prediction) - 1
 
             if (decision > 0 and my_assets.can_buy(price)):
                 number = my_assets.buy_all(STOCK_ID, price)
@@ -130,7 +142,7 @@ def main():
 
     print('The final deposit: %f'%(my_assets.deposit))
     
-    first_price = data_manager.get_raw_close_data(ModelSettings.EVALUATION_DATE)
+    # record the last price
     last_price = price
 
     print('The stock price %s: %f%%'%(

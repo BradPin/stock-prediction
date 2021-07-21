@@ -4,7 +4,7 @@ from os import path
 
 class ModelSettings:
 
-    version = 'v0.1.0'
+    version = 'v0.2.0b'
     
     TRAINING_START_DATE = date(2006, 1, 1)
     TRAINING_END_DATE = date(2013, 12, 31)
@@ -17,14 +17,17 @@ class ModelSettings:
     # COUNT = 3000
     # COUNT = 1800
     BATCH_SIZE = 20
-    EPOCHS = 2000
-    # EPOCHS = 500
+    EPOCHS = 500
+
+    MODEL_TYPE = 'Decision'
     
     STOCK_ID_LIST = [
-        '8454', '2412', '5880', '2603', '2609',
-        '0050', '0056', '00878',
         '2330', '2454', '3037', '3034', '2379', '8046', '6213', '3105',
+        '2412', '5880', '2603', '2609',
+        '0050', '0056', '00878',
     ]
+
+    # STOCK_ID_LIST = ['2330']
 
 
     def get_save_name(stock_id, begin_date, end_date):
