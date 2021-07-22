@@ -3,6 +3,7 @@
 from datetime import date, datetime
 from datetime import timedelta
 from os import path
+import time
 
 # math
 import math
@@ -80,10 +81,32 @@ def calculate_decision(first_price, price_list) -> int:
 
 def main():
 
-    op_date = ModelSettings.EVALUATION_DATE #- timedelta(365)
+    output_log_list = []
+    
+    for stock_id in ModelSettings.STOCK_ID_LIST:
+        if ModelSettings.DEBUG_MODE:
+            run_stock(stock_id, False, output_log_list)
+            run_stock(stock_id, True, output_log_list)
+        else:
+            try:
+                run_stock(stock_id, False, output_log_list)
+                run_stock(stock_id, True, output_log_list)
+            except:
+                print('An error occurs while executing stock %s. Skipped!'%(stock_id))
+        time.sleep(5 if not ModelSettings.DEBUG_MODE else 1)
+
+    print('========================= Summary =========================')
+
+    for str in output_log_list:
+        print(str)
+
+def run_stock(stock_id, evaluation, output_log_list):
+
+    op_date = ModelSettings.EVALUATION_DATE - timedelta(365 if evaluation else 0)
     END_DATE = op_date + timedelta(365) # 1 years
 
-    STOCK_ID = '2330'  
+    # STOCK_ID = '3037'  
+    STOCK_ID = stock_id
     data_manager = DataManager(STOCK_ID)
     my_assets = Assets()
     
@@ -103,51 +126,61 @@ def main():
 
     model = StockModel(input_shape, output_length, type=ModelSettings.MODEL_TYPE)
     model_file_name = ModelSettings.get_load_name(STOCK_ID)
-    model.load_from_file(model_file_name)
-
-    print("Successfully load stock model")
-
-    price = 0
-    first_price = -1
-    while (op_date <= END_DATE):
-        if (data_manager.has_data(op_date)): # It's a dealing day
-            price = data_manager.get_raw_close_data(op_date)
-
-            # record the first price
-            if (first_price < 0):
-                first_price = price
-
-            evaluate_input = data_manager.get_data_with_end_date(op_date, ModelSettings.FIT_LENGTH, False)
-            prediction = model.predict_single_data(evaluate_input)
-
-            if (ModelSettings.MODEL_TYPE == 'Trend'):
-                restored_price = data_manager.ratio_to_price(op_date+timedelta(1), 'Adj Close', prediction)
-
-                # decision = calculate_decision(price, restored_price)
-                decision = Utils.make_decision_by_price(price, restored_price)
-            elif (ModelSettings.MODEL_TYPE == 'Decision'):
-                decision = np.argmax(prediction) - 1
-
-            if (decision > 0 and my_assets.can_buy(price)):
-                number = my_assets.buy_all(STOCK_ID, price)
-                print('=== [%s] Buy %d stock %s with price %f. Left deposit %f==='%(op_date, number, STOCK_ID, price, my_assets.deposit))
-            elif (decision < 0 and my_assets.can_sell(STOCK_ID)):
-                number = my_assets.sell_all(STOCK_ID, price)
-                print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_date, number, STOCK_ID, price, my_assets.deposit))
-
-        op_date += timedelta(1)
     
-    number = my_assets.sell_all(STOCK_ID, price)
-    print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_date, number, STOCK_ID, price, my_assets.deposit))
+    if (path.exists(model_file_name)):
+        model.load_from_file(model_file_name)
 
-    print('The final deposit: %f'%(my_assets.deposit))
-    
-    # record the last price
-    last_price = price
+        print("Successfully load stock model")
 
-    print('The stock price %s: %f%%'%(
-        'increased' if last_price > first_price else 'decreased', 
-        (last_price - first_price) / first_price * 100.0 ))
+        price = 0
+        first_price = -1
+        while (op_date <= END_DATE):
+            if (data_manager.has_data(op_date)): # It's a dealing day
+                price = data_manager.get_raw_close_data(op_date)
+
+                # record the first price
+                if (first_price < 0):
+                    first_price = price
+
+                evaluate_input = data_manager.get_data_with_end_date(op_date, ModelSettings.FIT_LENGTH, False)
+                prediction = model.predict_single_data(evaluate_input)
+
+                if (ModelSettings.MODEL_TYPE == 'Trend'):
+                    restored_price = data_manager.ratio_to_price(op_date+timedelta(1), 'Adj Close', prediction)
+
+                    # decision = calculate_decision(price, restored_price)
+                    decision = Utils.make_decision_by_price(price, restored_price)
+                elif (ModelSettings.MODEL_TYPE == 'Decision'):
+                    decision = np.argmax(prediction) - 1
+
+                if (decision > 0 and my_assets.can_buy(price)):
+                    number = my_assets.buy_all(STOCK_ID, price)
+                    print('=== [%s] Buy %d stock %s with price %f. Left deposit %f==='%(op_date, number, STOCK_ID, price, my_assets.deposit))
+                elif (decision < 0 and my_assets.can_sell(STOCK_ID)):
+                    number = my_assets.sell_all(STOCK_ID, price)
+                    print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_date, number, STOCK_ID, price, my_assets.deposit))
+
+            op_date += timedelta(1)
+        
+        number = my_assets.sell_all(STOCK_ID, price)
+        print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_date, number, STOCK_ID, price, my_assets.deposit))
+
+        
+        # record the last price
+        last_price = price
+
+        output_log = '[%s] The stock [%s]: final deposit: %f, price %s: %f%%'%(
+            'EVAL' if evaluation else 'PRED',
+            STOCK_ID,
+            my_assets.deposit,
+            'increased' if last_price > first_price else 'decreased', 
+            (last_price - first_price) / first_price * 100.0 )
+
+        print(output_log)
+        output_log_list.append(output_log)
+        
+    del model
+    del data_manager
 
 
 if __name__ == '__main__':

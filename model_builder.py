@@ -13,8 +13,6 @@ from data_manager import DataManager
 from models import StockModel
 from model_settings import ModelSettings
 
-DEBUG_MODE = False
-
 ### Automatically build all stock models while running ###
 class ModelBuilder:
     
@@ -26,7 +24,7 @@ class ModelBuilder:
         self.period = ModelSettings.PERIOD
         # self.count = ModelSettings.COUNT
         self.batch_size = ModelSettings.BATCH_SIZE
-        self.epochs = ModelSettings.EPOCHS if not DEBUG_MODE else 1
+        self.epochs = ModelSettings.EPOCHS if not ModelSettings.DEBUG_MODE else 1
         self.stock_id_list = ModelSettings.STOCK_ID_LIST
 
     def run_trend(self, stock_id):
@@ -98,7 +96,7 @@ class ModelBuilder:
         ### setup training model structure ###
         model = StockModel(input_shape, output_length, type='Decision')
 
-        if DEBUG_MODE:
+        if ModelSettings.DEBUG_MODE:
             model.print_summary()
 
         ### train model ###
@@ -122,14 +120,14 @@ class ModelBuilder:
             run_stock = self.run_decision
 
         for stock_id in self.stock_id_list:
-            if DEBUG_MODE:
+            if ModelSettings.DEBUG_MODE:
                 run_stock(stock_id)
             else:
                 try:
                     run_stock(stock_id)
                 except:
                     print('An error occurs while executing stock %s. Skipped!'%(stock_id))
-            time.sleep(5 if not DEBUG_MODE else 1)
+            time.sleep(5 if not ModelSettings.DEBUG_MODE else 1)
 
 
 if __name__ == '__main__':

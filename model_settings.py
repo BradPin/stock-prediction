@@ -1,15 +1,16 @@
 
 from datetime import date
-from os import path
 
 class ModelSettings:
 
-    version = 'v0.2.0b'
+    DEBUG_MODE = False
+
+    version = 'v0.2.1'
     
     TRAINING_START_DATE = date(2006, 1, 1)
-    TRAINING_END_DATE = date(2013, 12, 31)
+    TRAINING_END_DATE = date(2017, 12, 31)
     # EVALUATION_DATE = date(2018, 11, 16)
-    EVALUATION_DATE = date(2014, 1, 1)
+    EVALUATION_DATE = date(2018, 1, 1)
     
     FIT_LENGTH = 150
     EVAL_LEGNTH = 20
@@ -17,7 +18,7 @@ class ModelSettings:
     # COUNT = 3000
     # COUNT = 1800
     BATCH_SIZE = 20
-    EPOCHS = 500
+    EPOCHS = 200
 
     MODEL_TYPE = 'Decision'
     
@@ -27,7 +28,7 @@ class ModelSettings:
         '0050', '0056', '00878',
     ]
 
-    # STOCK_ID_LIST = ['2330']
+    # STOCK_ID_LIST = ['3037']
 
 
     def get_save_name(stock_id, begin_date, end_date):
