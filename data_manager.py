@@ -16,10 +16,11 @@ from utils import Utils
 class DataManager:
 
     # Settings (with default value)
-    field_list = ['High', 'Low', 'Open', 'Close', 'Adj Close', 'Ratio', 'K', 'D', 'Volume']
+    # field_list = ['High', 'Low', 'Open', 'Close', 'Adj Close', 'Ratio', 'K', 'D', 'Volume']
+    field_list = ['High-R', 'Low-R', 'Open-R', 'Close-R', 'Adj Close-R', 'K', 'D', 'Volume']
     price_field_list = ['High', 'Low', 'Open', 'Close', 'Adj Close']
     volume_field_list = ['Volume']
-    main_field = 'Ratio'
+    main_field = 'Adj Close-R'
 
     # # Public values
     # max_price = 0
@@ -63,12 +64,13 @@ class DataManager:
         # Backup raw data
         self.history_data['Raw Close'] = self.history_data['Adj Close']
 
-        # Up-down ratio
-        price_list = self.history_data['Adj Close']
-        ratio = [0.5,] * len(price_list)
-        for i in range(1, len(price_list)):
-            ratio[i] = price_list[i] / price_list[i-1] * 5.0 - 4.5      # normalize ration from [0.9, 1.1] to [0.0, 1.0]
-        self.history_data['Ratio'] = ratio
+        # Up/down ratio
+        for field in self.price_field_list:
+            price_list = self.history_data[field]
+            ratio = [0.5,] * len(price_list)
+            for i in range(1, len(price_list)):
+                ratio[i] = price_list[i] / price_list[i-1] * 5.0 - 4.5      # normalize ration from [0.9, 1.1] to [0.0, 1.0]
+            self.history_data[field + '-R'] = ratio
 
         # RSV-K-D fields
         price_list = self.history_data['Adj Close']

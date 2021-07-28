@@ -103,7 +103,7 @@ class ModelBuilder:
         end_date = test_data[2][-1].date()
         model_file_name = ModelSettings.get_save_name(stock_id, self.training_start_date, end_date)
         
-        model.fit(test_data[0], test_data[1], batch_size=self.batch_size, epochs=self.epochs, verbose=0)
+        model.fit(test_data[0], test_data[1], batch_size=self.batch_size, epochs=self.epochs, verbose=1)
         model.evaluate(test_data[0], test_data[1])
         model.save_to_file(model_file_name)
 
