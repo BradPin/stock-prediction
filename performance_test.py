@@ -86,11 +86,13 @@ def main():
     for stock_id in ModelSettings.STOCK_ID_LIST:
         if ModelSettings.DEBUG_MODE:
             run_stock(stock_id, False, output_log_list)
-            run_stock(stock_id, True, output_log_list)
+            if ModelSettings.RUN_EVALUATION:
+                run_stock(stock_id, True, output_log_list)
         else:
             try:
                 run_stock(stock_id, False, output_log_list)
-                run_stock(stock_id, True, output_log_list)
+                if ModelSettings.RUN_EVALUATION:
+                    run_stock(stock_id, True, output_log_list)
             except:
                 print('An error occurs while executing stock %s. Skipped!'%(stock_id))
         time.sleep(5 if not ModelSettings.DEBUG_MODE else 1)
@@ -105,9 +107,7 @@ def run_stock(stock_id, evaluation, output_log_list):
     op_start_date = ModelSettings.EVALUATION_START_DATE - timedelta(365 if evaluation else 0)
     op_end_date = ModelSettings.EVALUATION_END_DATE - timedelta(365 if evaluation else 0)
 
-    # STOCK_ID = '3037'  
-    STOCK_ID = stock_id
-    data_manager = DataManager(STOCK_ID)
+    data_manager = DataManager(stock_id)
     my_assets = Assets()
     
     # TODO: The reason of getting this data is only for the input/output shape of training model.
@@ -125,7 +125,7 @@ def run_stock(stock_id, evaluation, output_log_list):
     output_length = test_data[1].shape[1]
 
     model = StockModel(input_shape, output_length, type=ModelSettings.MODEL_TYPE)
-    model_file_name = ModelSettings.get_load_name(STOCK_ID)
+    model_file_name = ModelSettings.get_load_name(stock_id)
     
     if (path.exists(model_file_name)):
         model.load_from_file(model_file_name)
@@ -154,27 +154,32 @@ def run_stock(stock_id, evaluation, output_log_list):
                     decision = np.argmax(prediction) - 1
 
                 if (decision > 0 and my_assets.can_buy(price)):
-                    number = my_assets.buy_all(STOCK_ID, price)
-                    print('=== [%s] Buy %d stock %s with price %f. Left deposit %f==='%(op_start_date, number, STOCK_ID, price, my_assets.deposit))
-                elif (decision < 0 and my_assets.can_sell(STOCK_ID)):
-                    number = my_assets.sell_all(STOCK_ID, price)
-                    print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_start_date, number, STOCK_ID, price, my_assets.deposit))
+                    number = my_assets.buy_all(stock_id, price)
+                    print('=== [%s] Buy %d stock %s with price %f. Left deposit %f==='%(op_start_date, number, stock_id, price, my_assets.deposit))
+                    print(prediction)
+                elif (decision < 0 and my_assets.can_sell(stock_id)):
+                    number = my_assets.sell_all(stock_id, price)
+                    print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_start_date, number, stock_id, price, my_assets.deposit))
+                    print(prediction)
 
             op_start_date += timedelta(1)
         
-        number = my_assets.sell_all(STOCK_ID, price)
-        print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_start_date, number, STOCK_ID, price, my_assets.deposit))
+        number = my_assets.sell_all(stock_id, price)
+        print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_start_date, number, stock_id, price, my_assets.deposit))
 
         
         # record the last price
         last_price = price
 
-        output_log = '[%s] The stock [%s]: final deposit: %f, price %s: %f%%'%(
+        output_log = '%s[%s] The stock [%s]: final deposit: %f, price %s: %f%% %s'%(
+            '\x1b[36m' if evaluation else '\x1b[33m',
             'EVAL' if evaluation else 'PRED',
-            STOCK_ID,
+            stock_id,
             my_assets.deposit,
             'increased' if last_price > first_price else 'decreased', 
-            (last_price - first_price) / first_price * 100.0 )
+            (last_price - first_price) / first_price * 100.0,
+            '\x1b[0m',
+        )
 
         print(output_log)
         output_log_list.append(output_log)

@@ -2,6 +2,7 @@
 from datetime import date, datetime
 from datetime import timedelta
 from os import path
+from os import system
 
 # math
 import numpy as np
@@ -15,6 +16,18 @@ from models import StockModel
 from model_settings import ModelSettings
 
 def main():
+
+    run_auto_process()
+
+    #run_trend_and_plot()
+
+
+def run_auto_process():
+    
+    system('py ./model_builder.py')
+    system('py ./performance_test.py')
+
+def run_trend_and_plot():
 
     ### settings ###
     STOCK_ID = '2379'
@@ -49,7 +62,7 @@ def main():
     trainging_data_count = test_data[0].shape[0]
 
     ### setup training model structure ###
-    model = StockModel(input_shape, output_length, type=StockModel.ModelType.Trend)
+    model = StockModel(input_shape, output_length, type='Trend')
     model.print_summary()
 
     ### train / load model ###

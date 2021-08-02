@@ -34,18 +34,26 @@ class DataManager:
     # default_start_date = None
     # default_end_date = None
 
-    def __init__(self, stock_id, nation='TW'):
+    # NOTE: The format of 'stock_id' should be '####.(nation)'. e.g. '2330.TW'
+    def __init__(self, stock_id):
         
-        self.setup(stock_id, nation)
-
+        # Basic setup
+        self.stock_id = stock_id
         self.default_start_date = date(2006, 1, 1)
         self.default_end_date = date.today()
 
+        print('=== Downloading stock (%s) data... ==='%(stock_id))
+
         # Preload the whole stock history
         self.history_data = yf.download(
-            self.stock_id + '.' + self.nation,
+            self.stock_id,
             start=self.default_start_date, 
             end=self.default_end_date)
+
+        if self.history_data is None or self.history_data.size == 0:
+            raise ValueError('[ERROR] Cannot retrieve data with the stock id %s!!'%(stock_id))
+            
+        print('=== Successfully downloaded stock (%s) data! ==='%(stock_id))
 
         # Fix the start date and end date for fitting the actual data
         first_timestamp = self.history_data.index[0]
@@ -114,10 +122,6 @@ class DataManager:
 
     def __del__(self):
         del self.history_data
-
-    def setup(self, stock_id, nation):
-        self.nation = nation
-        self.stock_id = stock_id
 
     def restore_price(self, v):
         return v * (self.max_price - self.min_price) + self.min_price
@@ -270,7 +274,7 @@ class DataManager:
                 data_list_certain_field.append(data_field)
             elif (output_type == 'Decision'):
                 ratio_list = Utils.restore_ratio_list(data_field)
-                decision = Utils.convert_ratio_to_decision(ratio_list)
+                decision = np.array(Utils.make_decision_by_ratio(ratio_list), dtype=float)
                 data_list_certain_field.append(decision)
             else:
                 raise NameError('There is no such type %s'%(output_type))
