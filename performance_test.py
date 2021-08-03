@@ -85,14 +85,16 @@ def main():
     
     for stock_id in ModelSettings.STOCK_ID_LIST:
         if ModelSettings.DEBUG_MODE:
-            run_stock(stock_id, False, output_log_list)
+            run_stock(stock_id, False, False, output_log_list)
             if ModelSettings.RUN_EVALUATION:
-                run_stock(stock_id, True, output_log_list)
+                run_stock(stock_id, False, True, output_log_list)
+                run_stock(stock_id, True, False, output_log_list)
         else:
             try:
-                run_stock(stock_id, False, output_log_list)
+                run_stock(stock_id, False, False, output_log_list)
                 if ModelSettings.RUN_EVALUATION:
-                    run_stock(stock_id, True, output_log_list)
+                    run_stock(stock_id, False, True, output_log_list)
+                    run_stock(stock_id, True, False, output_log_list)
             except:
                 print('An error occurs while executing stock %s. Skipped!'%(stock_id))
         time.sleep(5 if not ModelSettings.DEBUG_MODE else 1)
@@ -102,7 +104,7 @@ def main():
     for str in output_log_list:
         print(str)
 
-def run_stock(stock_id, evaluation, output_log_list):
+def run_stock(stock_id, evaluation, reverse, output_log_list):
 
     op_start_date = ModelSettings.EVALUATION_START_DATE - timedelta(365 if evaluation else 0)
     op_end_date = ModelSettings.EVALUATION_END_DATE - timedelta(365 if evaluation else 0)
@@ -154,16 +156,17 @@ def run_stock(stock_id, evaluation, output_log_list):
                 elif (ModelSettings.MODEL_TYPE == 'Decision'):
                     decision = np.argmax(prediction) - 1
 
+                if reverse:
+                    decision = -decision
+
                 if (decision > 0 and my_assets.can_buy(price)):
                     number = my_assets.buy_all(stock_id, price)
-                    print('=== [%s] Buy %d stock %s with price %f. Left deposit %f==='%(op_date, number, stock_id, price, my_assets.deposit))
-                    print(prediction)
+                    print('=== [%s] Buy %d stock %s with price %f. Left deposit %f===  %s'%(op_date, number, stock_id, price, my_assets.deposit, prediction))
                 elif (decision < 0 and my_assets.can_sell(stock_id)):
                     number = my_assets.sell_all(stock_id, price)
-                    print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_date, number, stock_id, price, my_assets.deposit))
-                    print(prediction)
+                    print('=== [%s] Sell %d stock %s with price %f. Left deposit %f===  %s'%(op_date, number, stock_id, price, my_assets.deposit, prediction))
                 
-                print('>> Date: %10s Price: %8f buy:%6f sell:%6f'%(op_date, price, prediction[2], prediction[0]))
+                # print('>> Date: %10s Price: %8f buy:%6f sell:%6f'%(op_date, price, prediction[2], prediction[0]))
 
             op_date += timedelta(1)
         
@@ -175,8 +178,8 @@ def run_stock(stock_id, evaluation, output_log_list):
         last_price = price
 
         output_log = '%s[%s] The stock [%s]: final deposit: %f, price %s: %f%% %s'%(
-            '\x1b[36m' if evaluation else '\x1b[33m',
-            'EVAL' if evaluation else 'PRED',
+            '\x1b[36m' if evaluation else '\x1b[32m' if reverse else '\x1b[33m',
+            'EVAL' if evaluation else 'REVR' if reverse else 'PRED',
             stock_id,
             my_assets.deposit,
             'increased' if last_price > first_price else 'decreased', 

@@ -3,15 +3,15 @@ import math
 
 class Utils:
 
-    def _make_decision(length, ratio_getter):
-        return Utils._make_decision_03(length, ratio_getter)
+    def _make_decision(ratio_list):
+        return Utils._make_decision_03(ratio_list)
 
-    def _make_decision_01(length, ratio_getter):
+    def _make_decision_01(ratio_list):
         count = 0
 
-        for i in range(length):
+        for i in range(len(ratio_list)):
 
-            ratio = ratio_getter(i)
+            ratio = ratio_list[i]
 
             threshold = 0.03 + 0.001 * i
 
@@ -29,7 +29,7 @@ class Utils:
 
         return [0.0, 1.0, 0.0] # suggested doing nothing
         
-    def _make_decision_02(length, ratio_getter):
+    def _make_decision_02(ratio_list):
 
         buying_threshold_base = 0.02    # 0.03
         buying_threshold_inc = 0.005
@@ -40,9 +40,11 @@ class Utils:
         selling_threshold_cap = -0.05
         selling_number = 0
 
+        length = len(ratio_list)
+
         for i in range(length):
 
-            ratio = ratio_getter(i)
+            ratio = ratio_list[i]
 
             buying_param = min(buying_threshold_base + buying_threshold_inc * i, buying_threshold_cap)
             selling_param = max(selling_threshold_base + selling_threshold_inc * i, selling_threshold_cap)  # negativ number
@@ -60,52 +62,54 @@ class Utils:
         idle_number = 1.0 - buying_number - selling_number
 
         return [selling_number, idle_number, buying_number]
-
-        # if buying_number > 1:
-        #     return [0.0, 0.0, 1.0]  # suggested buying
-        # elif selling_number > length - 2:
-        #     return [1.0, 0.0, 0.0] # suggested selling
-
-        # return [0.0, 1.0, 0.0] # suggested doing nothing
         
-    def _make_decision_03(length, ratio_getter):
+    def _make_decision_03(ratio_list):
 
         handle_fee = 0.005
         daily_wish_rate = 0.015
         buying_number = 0.0
+        buying_used_prior = 2
         selling_number = 0.0
+        sell_counting_day = 5
 
+
+        length = len(ratio_list)
+
+        if (length < 5):
+            raise ValueError
+            
         buying_list = []
+        lose_indicator = 0.0
 
         for i in range(length):
 
-            ratio = ratio_getter(i)
+            ratio = ratio_list[i]
 
-            if (ratio > 0.0):   # consider to buy
+            # consider to buy
+            if (ratio > 0.0):   
                 earn_per_day = (ratio - handle_fee) / (i + 1)
-                buying_list.append(min(earn_per_day / daily_wish_rate, 1.0))  # convert to score
-            elif (ratio < 0.0): # consider to sell
-                pass
+                buying_list.append(min(max(earn_per_day / daily_wish_rate, 0.0), 1.0))  # convert to score
+            
+            # consider to sell
+            if (i < sell_counting_day):
+                lose_indicator += -ratio * 20.0 / (i + 1)
+            
+        selling_number = min(max(lose_indicator, 0.0), 1.0)
+        
+        if len(buying_list) > buying_used_prior:
+            buying_number = buying_list[buying_used_prior]
+            buying_number = min(buying_number, 1.0 - selling_number)  # limit the sum of sell/buy number
 
-        # TODO: not completed yey
         idle_number = 1.0 - buying_number - selling_number
-
+        
         return [selling_number, idle_number, buying_number]
-
-        # if buying_number > 1:
-        #     return [0.0, 0.0, 1.0]  # suggested buying
-        # elif selling_number > length - 2:
-        #     return [1.0, 0.0, 0.0] # suggested selling
-
-        # return [0.0, 1.0, 0.0] # suggested doing nothing
 
     # Return: [selling_number, idle_number, buying_number]
     def make_decision_by_price(first_price, price_list):
 
-        def ratio_getter(i):
-            return price_list[i] / first_price - 1.0
+        ratio_list = [x / first_price - 1.0 for x in price_list]
 
-        return Utils._make_decision(len(price_list), ratio_getter)
+        return Utils._make_decision(ratio_list)
 
     # Return: [selling_number, idle_number, buying_number]
     def make_decision_by_ratio(ratio_list):
@@ -115,10 +119,9 @@ class Utils:
             acc_ratio *= ratio_list[i]
             acc_ratio_list[i] = acc_ratio
 
-        def ratio_getter(i):
-            return acc_ratio_list[i] - 1.0
+        acc_ratio_list = [x - 1.0 for x in acc_ratio_list]
 
-        return Utils._make_decision(len(ratio_list), ratio_getter)
+        return Utils._make_decision(acc_ratio_list)
     
     
     # def convert_ratio_to_decision(ratio_list):

@@ -5,18 +5,18 @@ class ModelSettings:
 
     DEBUG_MODE = False
 
-    version = 'v0.2.4'
+    version = 'v0.3.0'
     
     TRAINING_START_DATE = date(2006, 1, 1)
-    TRAINING_END_DATE = date(2020, 12, 31)
-    EVALUATION_START_DATE = date(2021, 1, 1)
-    EVALUATION_END_DATE = date.today()
+    TRAINING_END_DATE = date(2016, 12, 31)
+    EVALUATION_START_DATE = date(2017, 1, 1)
+    EVALUATION_END_DATE = date(2019, 12, 31)
     
     FIT_LENGTH = 200
     EVAL_LEGNTH = 30
     PERIOD = 1
     BATCH_SIZE = 20
-    EPOCHS = 10
+    EPOCHS = 20
 
     MODEL_TYPE = 'Decision'     # 'Trend', 'Decision'
     MIX_TRAINING = True
@@ -47,10 +47,10 @@ class ModelSettings:
         '2317.TW',  '2376.TW',  '2353.TW',  '3008.TW',  '3481.TW', 
         '2303.TW',  '2610.TW',  '8454.TW',  '2884.TW',  '6230.TW', 
         '2603.TW',  '2618.TW',  '3035.TW',  '2881.TW',  '2609.TW', 
-        '2345.TW',  '1477.TW',  '3324.TW',  '5471.TW',  '3122.TW', 
+        '2345.TW',  '1477.TW',  '3324.TWO', '5471.TW',  '3122.TW', 
     ]
     
-    STOCK_ID_LIST = STOCK_ID_LIST_TEST
+    STOCK_ID_LIST = STOCK_ID_LIST_MIX
 
 
 
