@@ -16,15 +16,14 @@ class ModelSettings:
     EVAL_LEGNTH = 30
     PERIOD = 1
     BATCH_SIZE = 20
-    EPOCHS = 50
+    EPOCHS = 10
 
     MODEL_TYPE = 'Decision'     # 'Trend', 'Decision'
     MIX_TRAINING = True
     RUN_EVALUATION = True
 
-    # TODO: Add '.TW' in stock id  (test 3105.TWO / 3105.TW)
     STOCK_ID_LIST_TEST = [
-        '3105.TWO', '2454.TW'
+        '2330.TW'
     ]
 
     # STOCK_ID_LIST = ['2330', '2454', '3037', '3034', '2412']
@@ -51,7 +50,7 @@ class ModelSettings:
         '2345.TW',  '1477.TW',  '3324.TW',  '5471.TW',  '3122.TW', 
     ]
     
-    STOCK_ID_LIST = STOCK_ID_LIST_MIX
+    STOCK_ID_LIST = STOCK_ID_LIST_TEST
 
 
 

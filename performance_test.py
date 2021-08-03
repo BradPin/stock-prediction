@@ -134,19 +134,20 @@ def run_stock(stock_id, evaluation, output_log_list):
 
         price = 0
         first_price = -1
-        while (op_start_date <= op_end_date):
-            if (data_manager.has_data(op_start_date)): # It's a dealing day
-                price = data_manager.get_raw_close_data(op_start_date)
+        op_date = op_start_date
+        while (op_date <= op_end_date):
+            if (data_manager.has_data(op_date)): # It's a dealing day
+                price = data_manager.get_raw_close_data(op_date)
 
                 # record the first price
                 if (first_price < 0):
                     first_price = price
 
-                evaluate_input = data_manager.get_data_with_end_date(op_start_date, ModelSettings.FIT_LENGTH, False)
+                evaluate_input = data_manager.get_data_with_end_date(op_date, ModelSettings.FIT_LENGTH, False)
                 prediction = model.predict_single_data(evaluate_input)
 
                 if (ModelSettings.MODEL_TYPE == 'Trend'):
-                    restored_price = data_manager.ratio_to_price(op_start_date+timedelta(1), 'Adj Close', prediction)
+                    restored_price = data_manager.ratio_to_price(op_date+timedelta(1), 'Adj Close', prediction)
 
                     # decision = calculate_decision(price, restored_price)
                     decision = Utils.make_decision_by_price(price, restored_price)
@@ -155,17 +156,19 @@ def run_stock(stock_id, evaluation, output_log_list):
 
                 if (decision > 0 and my_assets.can_buy(price)):
                     number = my_assets.buy_all(stock_id, price)
-                    print('=== [%s] Buy %d stock %s with price %f. Left deposit %f==='%(op_start_date, number, stock_id, price, my_assets.deposit))
+                    print('=== [%s] Buy %d stock %s with price %f. Left deposit %f==='%(op_date, number, stock_id, price, my_assets.deposit))
                     print(prediction)
                 elif (decision < 0 and my_assets.can_sell(stock_id)):
                     number = my_assets.sell_all(stock_id, price)
-                    print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_start_date, number, stock_id, price, my_assets.deposit))
+                    print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_date, number, stock_id, price, my_assets.deposit))
                     print(prediction)
+                
+                print('>> Date: %10s Price: %8f buy:%6f sell:%6f'%(op_date, price, prediction[2], prediction[0]))
 
-            op_start_date += timedelta(1)
+            op_date += timedelta(1)
         
         number = my_assets.sell_all(stock_id, price)
-        print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_start_date, number, stock_id, price, my_assets.deposit))
+        print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_date, number, stock_id, price, my_assets.deposit))
 
         
         # record the last price

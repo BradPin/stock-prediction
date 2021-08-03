@@ -4,7 +4,7 @@ import math
 class Utils:
 
     def _make_decision(length, ratio_getter):
-        return Utils._make_decision_02(length, ratio_getter)
+        return Utils._make_decision_03(length, ratio_getter)
 
     def _make_decision_01(length, ratio_getter):
         count = 0
@@ -31,12 +31,12 @@ class Utils:
         
     def _make_decision_02(length, ratio_getter):
 
-        buying_threshold_base = 0.02
+        buying_threshold_base = 0.02    # 0.03
         buying_threshold_inc = 0.005
-        buying_threshold_cap = 0.10
+        buying_threshold_cap = 0.10     # 0.08
         buying_number = 0
         selling_threshold_base = -0.01
-        selling_threshold_inc = -0.0025
+        selling_threshold_inc = -0.0025 # -0.001
         selling_threshold_cap = -0.05
         selling_number = 0
 
@@ -55,14 +55,46 @@ class Utils:
                 selling_number += ratio / selling_param
 
         buying_number = min(buying_number / length, 1.0)
-        selling_number = math.pow(1.0 - buying_number, 2) * min(selling_number / length, 1.0)
+        #selling_number = math.pow(1.0 - buying_number, 2) * min(selling_number / length, 1.0)
+        selling_number = min(selling_number / length, 1.0)
         idle_number = 1.0 - buying_number - selling_number
 
         return [selling_number, idle_number, buying_number]
 
-        # if buying_flag > 1:
+        # if buying_number > 1:
         #     return [0.0, 0.0, 1.0]  # suggested buying
-        # elif selling_flag > length - 2:
+        # elif selling_number > length - 2:
+        #     return [1.0, 0.0, 0.0] # suggested selling
+
+        # return [0.0, 1.0, 0.0] # suggested doing nothing
+        
+    def _make_decision_03(length, ratio_getter):
+
+        handle_fee = 0.005
+        daily_wish_rate = 0.015
+        buying_number = 0.0
+        selling_number = 0.0
+
+        buying_list = []
+
+        for i in range(length):
+
+            ratio = ratio_getter(i)
+
+            if (ratio > 0.0):   # consider to buy
+                earn_per_day = (ratio - handle_fee) / (i + 1)
+                buying_list.append(min(earn_per_day / daily_wish_rate, 1.0))  # convert to score
+            elif (ratio < 0.0): # consider to sell
+                pass
+
+        # TODO: not completed yey
+        idle_number = 1.0 - buying_number - selling_number
+
+        return [selling_number, idle_number, buying_number]
+
+        # if buying_number > 1:
+        #     return [0.0, 0.0, 1.0]  # suggested buying
+        # elif selling_number > length - 2:
         #     return [1.0, 0.0, 0.0] # suggested selling
 
         # return [0.0, 1.0, 0.0] # suggested doing nothing
