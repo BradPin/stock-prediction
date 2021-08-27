@@ -8,22 +8,22 @@ class ModelSettings:
     version = 'v0.3.0'
     
     TRAINING_START_DATE = date(2006, 1, 1)
-    TRAINING_END_DATE = date(2016, 12, 31)
-    EVALUATION_START_DATE = date(2017, 1, 1)
-    EVALUATION_END_DATE = date(2019, 12, 31)
+    TRAINING_END_DATE = date(2020, 12, 31)
+    EVALUATION_START_DATE = date(2021, 1, 1)
+    EVALUATION_END_DATE = date.today()
     
-    FIT_LENGTH = 200
+    FIT_LENGTH = 60
     EVAL_LEGNTH = 30
     PERIOD = 1
-    BATCH_SIZE = 20
-    EPOCHS = 20
+    BATCH_SIZE = 50
+    EPOCHS = 50
 
     MODEL_TYPE = 'Decision'     # 'Trend', 'Decision'
     MIX_TRAINING = True
     RUN_EVALUATION = True
 
     STOCK_ID_LIST_TEST = [
-        '2330.TW'
+        '2330.TW',  '2454.TW'
     ]
 
     # STOCK_ID_LIST = ['2330', '2454', '3037', '3034', '2412']

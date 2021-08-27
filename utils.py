@@ -4,7 +4,7 @@ import math
 class Utils:
 
     def _make_decision(ratio_list):
-        return Utils._make_decision_03(ratio_list)
+        return Utils._make_decision_04(ratio_list)
 
     def _make_decision_01(ratio_list):
         count = 0
@@ -65,7 +65,7 @@ class Utils:
         
     def _make_decision_03(ratio_list):
 
-        handle_fee = 0.005
+        handle_fee = 0.006
         daily_wish_rate = 0.015
         buying_number = 0.0
         buying_used_prior = 2
@@ -103,6 +103,26 @@ class Utils:
         idle_number = 1.0 - buying_number - selling_number
         
         return [selling_number, idle_number, buying_number]
+        
+    def _make_decision_04(ratio_list):
+        
+        length = len(ratio_list)
+
+        if (length < 1):
+            raise ValueError
+
+        avg_rate = 0.0
+
+        for i in range(length):
+            avg_rate += ratio_list[i] / (i + 1)
+
+        avg_rate /= length
+
+        selling_number = min(avg_rate * -100.0, 1.0) if avg_rate < 0.0 else 0.0
+        buying_number = min(avg_rate * 100.0, 1.0) if avg_rate > 0.0 else 0.0
+        idle_number = 1.0 - buying_number - selling_number
+
+        return [selling_number, idle_number, buying_number]
 
     # Return: [selling_number, idle_number, buying_number]
     def make_decision_by_price(first_price, price_list):
@@ -130,3 +150,30 @@ class Utils:
 
     def restore_ratio_list(normalized_ratio_list):
         return normalized_ratio_list * 0.2 + 0.9
+
+    def make_decision_by_d(d_list):
+
+        if (len(d_list)) < 5:
+            return 0
+
+        decision = 0
+        d_value = d_list[-1]
+
+        if (d_value < 0.2):
+            decision = 1
+            # Make sure this d_value is the smallest value in these days
+            for i in range(-2, -6):
+                if (d_list[i] < d_value):
+                    decision = 0
+                    break
+        elif (d_value > 0.8):
+            decision = -1
+            # Make sure this d_value is the largest value in these days
+            for i in range(-2, -6):
+                if (d_list[i] > d_value):
+                    decision = 0
+                    break
+
+        return decision
+
+

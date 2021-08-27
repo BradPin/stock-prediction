@@ -30,16 +30,9 @@ class StockModel:
         if (type == 'Trend'):
             self._use_trend_model(input_shape, output_length)
 
-            # set configurations
-            self.model.compile(loss='mean_squared_error',
-                        optimizer='adamax', metrics=['accuracy'])
-
         elif (type == 'Decision'):
             self._use_decision_model(input_shape, output_length)
 
-            # set configurations
-            self.model.compile(loss='categorical_crossentropy',
-                        optimizer='adamax', metrics=['accuracy'])
         else:
             raise NameError('There is no such type %s'%(type))
 
@@ -63,12 +56,13 @@ class StockModel:
         self.model.add(Dense(units=300, activation='relu'))
         self.model.add(Dense(units=output_length, activation='linear'))
 
+        # set configurations
+        self.model.compile(loss='mean_squared_error',
+                    optimizer='adamax', metrics=['accuracy'])
+
     def _use_decision_model(self, input_shape, output_length):
 
-        self.model.add(Conv1D(16, 5, activation='linear', input_shape=input_shape))
-        self.model.add(Conv1D(16, 5, activation='linear'))
-        self.model.add(MaxPooling1D(2))
-        self.model.add(Conv1D(16, 3, activation='linear'))
+        self.model.add(Conv1D(16, 3, activation='linear', input_shape=input_shape))
         self.model.add(Conv1D(16, 3, activation='linear'))
         self.model.add(MaxPooling1D(2))
         self.model.add(Conv1D(16, 3, activation='linear'))
@@ -81,7 +75,12 @@ class StockModel:
         # self.model.add(Conv1D(32, 5, activation='linear'))
         self.model.add(Flatten())
         self.model.add(Dense(units=300, activation='relu'))
+        self.model.add(Dense(units=300, activation='relu'))
         self.model.add(Dense(units=output_length, activation='softmax'))
+
+        # set configurations
+        self.model.compile(loss='categorical_crossentropy',
+                    optimizer='adamax', metrics=['accuracy'])
 
     def fit(self, input, output, batch_size, epochs, verbose=1):
 

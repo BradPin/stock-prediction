@@ -224,6 +224,15 @@ class DataManager:
     def get_raw_close_data(self, date):
         return self.history_data.at[str(date), 'Raw Close']
 
+    def get_field_data_with_end_date(self, field, end_date, count):
+
+        if end_date < self.default_start_date:
+            return None
+
+        data = self._get_range_data(end_date=end_date)[-count:]
+        
+        return data[field].to_numpy()
+
 
 
     # This function return series of stock data for training or evaluation
