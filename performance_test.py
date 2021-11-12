@@ -19,30 +19,43 @@ from utils import Utils
 
 class Assets:
 
-    def __init__(self) -> None:
-        self.deposit = 100000.0   # K
+    INIT_DEPOSIT = 100000.0
+
+    def __init__(self, start_date) -> None:
+        self.deposit = Assets.INIT_DEPOSIT   # K
         self.own_stock = {}
         for stock_id in ModelSettings.STOCK_ID_LIST:
             self.own_stock[stock_id] = 0
 
-    def _buy_stock(self, stock_id, price, number):
+        # For idling rate (unused money)
+        self.idle = 0.0
+        self.start_date = start_date
+        self.last_update_date = start_date
+
+    def _update_idle(self, date):
+        self.idle += self.deposit * (date - self.last_update_date).days
+        self.last_update_date = date
+
+    def _buy_stock(self, stock_id, price, number, date):
         self.deposit -= price * number
         self.own_stock[stock_id] += number
 
-    def _sell_stock(self, stock_id, price, number):
+        self._update_idle(date)
+
+    def _sell_stock(self, stock_id, price, number, date):
         self.deposit += price * number * 0.995
         self.own_stock[stock_id] -= number
+        
+        self._update_idle(date)
 
-    def buy_all(self, stock_id, price):
+    def buy_all(self, stock_id, price, date):
         number = math.floor(self.deposit / price)
-        self._buy_stock(stock_id, price, number)
-
+        self._buy_stock(stock_id, price, number, date)
         return number
 
-    def sell_all(self, stock_id, price):
+    def sell_all(self, stock_id, price, date):
         number = self.own_stock[stock_id]
-        self._sell_stock(stock_id, price, number)
-
+        self._sell_stock(stock_id, price, number, date)
         return number
 
     def can_buy(self, price):
@@ -50,6 +63,9 @@ class Assets:
 
     def can_sell(self, stock_id):
         return self.own_stock[stock_id] > 0
+
+    def get_idle_rate(self):
+        return self.idle / (Assets.INIT_DEPOSIT * (self.last_update_date - self.start_date).days)
 
 
 def calculate_decision(first_price, price_list) -> int:
@@ -80,28 +96,32 @@ def calculate_decision(first_price, price_list) -> int:
 class Statistics:
 
     class Item:
-        def __init__(self, stock_id, deposit, price_increase) -> None:
+        def __init__(self, stock_id, deposit, price_increase, idle_rate) -> None:
             self.stock_id = stock_id
             self.deposit = deposit
             self.price_increase = price_increase
+            self.idle_rate = idle_rate
 
     def __init__(self, tag) -> None:
         self.tag = tag
         self.item = []
         self.profit = 0.0
         self.actual_benefit = 0.0
+        self.active_benefit = 0.0
 
-    def add_item(self, stock_id, deposit, price_increase):
-        self.item.append(Statistics.Item(stock_id, deposit, price_increase))
-        current_profit = (deposit / 100000.0) - 1.0
+    def add_item(self, stock_id, deposit, price_increase, idle_rate):
+        self.item.append(Statistics.Item(stock_id, deposit, price_increase, idle_rate))
+        current_profit = (deposit / Assets.INIT_DEPOSIT) - 1.0
         self.profit += current_profit
         self.actual_benefit += current_profit - price_increase
+        self.active_benefit += current_profit - price_increase * (1.0 - idle_rate)
 
     def print_result(self):
-        print('[STAT-%s] Overall profit: %f, actual benefit: %f'%(
+        print('[STAT-%s] Overall profit: %f, actual benefit: %f, active benefit: %f'%(
             self.tag,
             self.profit,
             self.actual_benefit,
+            self.active_benefit
         ))
 
 
@@ -149,7 +169,7 @@ def run_d_eval(stock_id, evaluation, reverse, output_log_list, statistics:Statis
     op_end_date = ModelSettings.EVALUATION_END_DATE - timedelta(365 if evaluation else 0)
 
     data_manager = DataManager(stock_id)
-    my_assets = Assets()
+    my_assets = Assets(op_start_date)
     
     price = 0
     first_price = -1
@@ -169,17 +189,17 @@ def run_d_eval(stock_id, evaluation, reverse, output_log_list, statistics:Statis
                 decision = -decision
 
             if (decision > 0 and my_assets.can_buy(price)):
-                number = my_assets.buy_all(stock_id, price)
+                number = my_assets.buy_all(stock_id, price, op_date)
                 print('=== [%s] Buy %d stock %s with price %f. Left deposit %f==='%(op_date, number, stock_id, price, my_assets.deposit))
             elif (decision < 0 and my_assets.can_sell(stock_id)):
-                number = my_assets.sell_all(stock_id, price)
+                number = my_assets.sell_all(stock_id, price, op_date)
                 print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_date, number, stock_id, price, my_assets.deposit))
             
             # print('>> Date: %10s Price: %8f buy:%6f sell:%6f'%(op_date, price, prediction[2], prediction[0]))
 
         op_date += timedelta(1)
     
-    number = my_assets.sell_all(stock_id, price)
+    number = my_assets.sell_all(stock_id, price, op_date)
     print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_date, number, stock_id, price, my_assets.deposit))
 
     
@@ -199,7 +219,9 @@ def run_d_eval(stock_id, evaluation, reverse, output_log_list, statistics:Statis
     print(output_log)
     output_log_list.append(output_log)
 
-    statistics.add_item(stock_id, my_assets.deposit, (last_price - first_price) / first_price)
+    price_increase = (last_price - first_price) / first_price
+    idle_rate = my_assets.get_idle_rate()
+    statistics.add_item(stock_id, my_assets.deposit, price_increase, idle_rate)
         
     del data_manager
 
@@ -210,7 +232,7 @@ def run_stock(stock_id, evaluation, reverse, output_log_list, statistics:Statist
     op_end_date = ModelSettings.EVALUATION_END_DATE - timedelta(365 if evaluation else 0)
 
     data_manager = DataManager(stock_id)
-    my_assets = Assets()
+    my_assets = Assets(op_start_date)
     
     # TODO: The reason of getting this data is only for the input/output shape of training model.
     #       It should be removed and use other reasonable solution for it.
@@ -262,17 +284,17 @@ def run_stock(stock_id, evaluation, reverse, output_log_list, statistics:Statist
                     decision = -decision
 
                 if (decision > 0 and my_assets.can_buy(price)):
-                    number = my_assets.buy_all(stock_id, price)
+                    number = my_assets.buy_all(stock_id, price, op_date)
                     print('=== [%s] Buy %d stock %s with price %f. Left deposit %f===  %s'%(op_date, number, stock_id, price, my_assets.deposit, prediction))
                 elif (decision < 0 and my_assets.can_sell(stock_id)):
-                    number = my_assets.sell_all(stock_id, price)
+                    number = my_assets.sell_all(stock_id, price, op_date)
                     print('=== [%s] Sell %d stock %s with price %f. Left deposit %f===  %s'%(op_date, number, stock_id, price, my_assets.deposit, prediction))
                 
                 # print('>> Date: %10s Price: %8f buy:%6f sell:%6f'%(op_date, price, prediction[2], prediction[0]))
 
             op_date += timedelta(1)
         
-        number = my_assets.sell_all(stock_id, price)
+        number = my_assets.sell_all(stock_id, price, op_date)
         print('=== [%s] Sell %d stock %s with price %f. Left deposit %f==='%(op_date, number, stock_id, price, my_assets.deposit))
 
         
@@ -292,7 +314,9 @@ def run_stock(stock_id, evaluation, reverse, output_log_list, statistics:Statist
         print(output_log)
         output_log_list.append(output_log)
 
-        statistics.add_item(stock_id, my_assets.deposit, (last_price - first_price) / first_price)
+        price_increase = (last_price - first_price) / first_price
+        idle_rate = my_assets.get_idle_rate()
+        statistics.add_item(stock_id, my_assets.deposit, price_increase, idle_rate)
         
     del model
     del data_manager

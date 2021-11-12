@@ -1,0 +1,154 @@
+========================= Summary =========================
+[PRED] The stock [2330.TW]: final deposit: 92169.125069, price increased: 11.736422% 
+[REVR] The stock [2330.TW]: final deposit: 95712.563662, price increased: 11.736422% 
+[EVAL] The stock [2330.TW]: final deposit: 176497.555279, price increased: 33.302994% 
+[DVAL] The stock [2330.TW]: final deposit: 113100.563911, price increased: 11.736422% 
+[PRED] The stock [3034.TW]: final deposit: 107946.401208, price increased: 30.431102% 
+[REVR] The stock [3034.TW]: final deposit: 102106.444560, price increased: 30.431102% 
+[EVAL] The stock [3034.TW]: final deposit: 201054.927080, price increased: 15.716444% 
+[DVAL] The stock [3034.TW]: final deposit: 115030.277076, price increased: 30.431102% 
+[PRED] The stock [2454.TW]: final deposit: 128367.948158, price increased: 16.630431% 
+[REVR] The stock [2454.TW]: final deposit: 88017.701088, price increased: 16.630431% 
+[EVAL] The stock [2454.TW]: final deposit: 240276.412688, price increased: 28.697464% 
+[DVAL] The stock [2454.TW]: final deposit: 117472.945419, price increased: 16.630431% 
+[PRED] The stock [6213.TW]: final deposit: 91092.207435, price decreased: -4.452878% 
+[REVR] The stock [6213.TW]: final deposit: 97457.042020, price decreased: -4.452878% 
+[EVAL] The stock [6213.TW]: final deposit: 186614.078562, price decreased: -9.216178% 
+[DVAL] The stock [6213.TW]: final deposit: 112084.767915, price decreased: -4.452878% 
+[PRED] The stock [2383.TW]: final deposit: 131895.223016, price increased: 52.814177% 
+[REVR] The stock [2383.TW]: final deposit: 103680.904195, price increased: 52.814177% 
+[EVAL] The stock [2383.TW]: final deposit: 195702.241805, price increased: 27.272720% 
+[DVAL] The stock [2383.TW]: final deposit: 141541.690935, price increased: 52.814177% 
+[PRED] The stock [2379.TW]: final deposit: 129466.335000, price increased: 39.510940% 
+[REVR] The stock [2379.TW]: final deposit: 95716.450000, price increased: 39.510940% 
+[EVAL] The stock [2379.TW]: final deposit: 223469.895582, price increased: 56.941655% 
+[DVAL] The stock [2379.TW]: final deposit: 122666.105000, price increased: 39.510940% 
+[PRED] The stock [3037.TW]: final deposit: 130846.085403, price increased: 54.143659% 
+[REVR] The stock [3037.TW]: final deposit: 105492.169342, price increased: 54.143659% 
+[EVAL] The stock [3037.TW]: final deposit: 448625.533170, price increased: 81.081249% 
+[DVAL] The stock [3037.TW]: final deposit: 126913.546422, price increased: 54.143659% 
+[PRED] The stock [3105.TWO]: final deposit: 86726.515361, price decreased: -8.118763% 
+[REVR] The stock [3105.TWO]: final deposit: 101774.320808, price decreased: -8.118763% 
+[EVAL] The stock [3105.TWO]: final deposit: 221472.360441, price decreased: -0.624292% 
+[DVAL] The stock [3105.TWO]: final deposit: 88053.611927, price decreased: -8.118763% 
+[PRED] The stock [8046.TW]: final deposit: 151664.400047, price increased: 91.354451% 
+[REVR] The stock [8046.TW]: final deposit: 111788.777960, price increased: 91.354451% 
+[EVAL] The stock [8046.TW]: final deposit: 574309.737936, price increased: 171.468029% 
+[DVAL] The stock [8046.TW]: final deposit: 108622.033799, price increased: 91.354451% 
+[PRED] The stock [6533.TW]: final deposit: 154712.282939, price increased: 43.497833% 
+[REVR] The stock [6533.TW]: final deposit: 86503.939711, price increased: 43.497833% 
+[EVAL] The stock [6533.TW]: final deposit: 246830.173621, price decreased: -2.786987% 
+[DVAL] The stock [6533.TW]: final deposit: 89068.754410, price increased: 43.497833% 
+[PRED] The stock [2317.TW]: final deposit: 94778.815272, price increased: 11.574709% 
+[REVR] The stock [2317.TW]: final deposit: 105631.869266, price increased: 11.574709% 
+[EVAL] The stock [2317.TW]: final deposit: 129540.587560, price decreased: -10.259812% 
+[DVAL] The stock [2317.TW]: final deposit: 96490.504046, price increased: 11.574709% 
+[PRED] The stock [2376.TW]: final deposit: 134198.610407, price increased: 14.626089% 
+[REVR] The stock [2376.TW]: final deposit: 79017.035180, price increased: 14.626089% 
+[EVAL] The stock [2376.TW]: final deposit: 238209.949337, price increased: 84.919999% 
+[DVAL] The stock [2376.TW]: final deposit: 83290.318359, price increased: 14.626089% 
+[PRED] The stock [2353.TW]: final deposit: 121343.384441, price increased: 15.149907% 
+[REVR] The stock [2353.TW]: final deposit: 88869.595423, price increased: 15.149907% 
+[EVAL] The stock [2353.TW]: final deposit: 179019.048387, price increased: 35.956561% 
+[DVAL] The stock [2353.TW]: final deposit: 90338.570257, price increased: 15.149907% 
+[PRED] The stock [3008.TW]: final deposit: 77347.376693, price decreased: -17.471467% 
+[REVR] The stock [3008.TW]: final deposit: 101850.815261, price decreased: -17.471467% 
+[EVAL] The stock [3008.TW]: final deposit: 141859.007231, price decreased: -29.826807% 
+[DVAL] The stock [3008.TW]: final deposit: 93163.104694, price decreased: -17.471467% 
+[PRED] The stock [3481.TW]: final deposit: 141600.150224, price increased: 21.645442% 
+[REVR] The stock [3481.TW]: final deposit: 77712.934503, price increased: 21.645442% 
+[EVAL] The stock [3481.TW]: final deposit: 228186.124689, price increased: 12.069991% 
+[DVAL] The stock [3481.TW]: final deposit: 94593.234734, price increased: 21.645442% 
+[PRED] The stock [2303.TW]: final deposit: 132132.260241, price increased: 38.726893% 
+[REVR] The stock [2303.TW]: final deposit: 92150.019058, price increased: 38.726893% 
+[EVAL] The stock [2303.TW]: final deposit: 227055.292425, price increased: 39.294273% 
+[DVAL] The stock [2303.TW]: final deposit: 135570.181102, price increased: 38.726893% 
+[PRED] The stock [2610.TW]: final deposit: 91924.670192, price increased: 45.726492% 
+[REVR] The stock [2610.TW]: final deposit: 144123.571378, price increased: 45.726492% 
+[EVAL] The stock [2610.TW]: final deposit: 168978.210454, price decreased: -8.333336% 
+[DVAL] The stock [2610.TW]: final deposit: 118660.677027, price increased: 45.726492% 
+[PRED] The stock [8454.TW]: final deposit: 120476.556173, price increased: 252.272692% 
+[REVR] The stock [8454.TW]: final deposit: 208346.733583, price increased: 252.272692% 
+[EVAL] The stock [8454.TW]: final deposit: 348596.426660, price increased: 153.686038% 
+[DVAL] The stock [8454.TW]: final deposit: 106289.900000, price increased: 252.272692% 
+[PRED] The stock [2884.TW]: final deposit: 104056.403640, price increased: 8.086782% 
+[REVR] The stock [2884.TW]: final deposit: 100000.000000, price increased: 8.086782% 
+[EVAL] The stock [2884.TW]: final deposit: 150540.438214, price increased: 8.266353% 
+[DVAL] The stock [2884.TW]: final deposit: 109106.494089, price increased: 8.086782% 
+[PRED] The stock [6230.TW]: final deposit: 100562.307500, price decreased: -17.757009% 
+[REVR] The stock [6230.TW]: final deposit: 74716.432500, price decreased: -17.757009% 
+[EVAL] The stock [6230.TW]: final deposit: 180223.039612, price decreased: -5.462784% 
+[DVAL] The stock [6230.TW]: final deposit: 87686.875000, price decreased: -17.757009% 
+[PRED] The stock [2603.TW]: final deposit: 218820.525388, price increased: 224.621214% 
+[REVR] The stock [2603.TW]: final deposit: 133496.151326, price increased: 224.621214% 
+[EVAL] The stock [2603.TW]: final deposit: 175742.489444, price increased: 27.952758% 
+[DVAL] The stock [2603.TW]: final deposit: 134645.131775, price increased: 224.621214% 
+[PRED] The stock [2618.TW]: final deposit: 116815.463036, price increased: 44.827581% 
+[REVR] The stock [2618.TW]: final deposit: 124871.596978, price increased: 44.827581% 
+[EVAL] The stock [2618.TW]: final deposit: 173496.289919, price decreased: -17.818180% 
+[DVAL] The stock [2618.TW]: final deposit: 122847.179785, price increased: 44.827581% 
+[PRED] The stock [3035.TW]: final deposit: 208726.084200, price increased: 100.887108% 
+[REVR] The stock [3035.TW]: final deposit: 94520.926702, price increased: 100.887108% 
+[EVAL] The stock [3035.TW]: final deposit: 176794.194273, price decreased: -23.577315% 
+[DVAL] The stock [3035.TW]: final deposit: 155328.458983, price increased: 100.887108% 
+[PRED] The stock [2881.TW]: final deposit: 134140.262365, price increased: 82.214912% 
+[REVR] The stock [2881.TW]: final deposit: 110382.157189, price increased: 82.214912% 
+[EVAL] The stock [2881.TW]: final deposit: 128924.556764, price decreased: -2.783039% 
+[DVAL] The stock [2881.TW]: final deposit: 104143.783183, price increased: 82.214912% 
+[PRED] The stock [2609.TW]: final deposit: 458367.626633, price increased: 335.458766% 
+[REVR] The stock [2609.TW]: final deposit: 94004.386787, price increased: 335.458766% 
+[EVAL] The stock [2609.TW]: final deposit: 214543.317395, price increased: 28.571420% 
+[DVAL] The stock [2609.TW]: final deposit: 131293.324518, price increased: 335.458766% 
+[PRED] The stock [2345.TW]: final deposit: 87573.872528, price decreased: -2.412496% 
+[REVR] The stock [2345.TW]: final deposit: 105179.753210, price decreased: -2.412496%
+[EVAL] The stock [2345.TW]: final deposit: 274580.967830, price increased: 38.323823%
+[DVAL] The stock [2345.TW]: final deposit: 100397.798027, price decreased: -2.412496%
+[PRED] The stock [1477.TW]: final deposit: 117153.857899, price increased: 27.564619%
+[REVR] The stock [1477.TW]: final deposit: 100955.641768, price increased: 27.564619%
+[EVAL] The stock [1477.TW]: final deposit: 194522.679257, price increased: 24.859169%
+[DVAL] The stock [1477.TW]: final deposit: 88507.135000, price increased: 27.564619%
+[PRED] The stock [3324.TWO]: final deposit: 66305.815962, price decreased: -18.577945%
+[REVR] The stock [3324.TWO]: final deposit: 112165.901633, price decreased: -18.577945%
+[EVAL] The stock [3324.TWO]: final deposit: 273697.969231, price increased: 7.138317%
+[DVAL] The stock [3324.TWO]: final deposit: 88792.444945, price decreased: -18.577945%
+[PRED] The stock [5471.TW]: final deposit: 122998.212370, price increased: 43.527805%
+[REVR] The stock [5471.TW]: final deposit: 103018.380189, price increased: 43.527805%
+[EVAL] The stock [5471.TW]: final deposit: 350670.477748, price increased: 65.679611%
+[DVAL] The stock [5471.TW]: final deposit: 99025.945417, price increased: 43.527805%
+[STAT-PRED] Overall profit: 9.542088, actual benefit: -5.840307
+[STAT-REVR] Overall profit: 1.392642, actual benefit: -13.989753
+[STAT-EVAL] Overall profit: 37.700340, actual benefit: 29.395238
+[STAT-DVAL] Overall profit: 2.747254, actual benefit: -12.635141
+
+
+    DEBUG_MODE = False
+
+    version = 'v0.3.0'
+    
+    TRAINING_START_DATE = date(2006, 1, 1)
+    TRAINING_END_DATE = date(2020, 12, 31)
+    EVALUATION_START_DATE = date(2021, 1, 1)
+    EVALUATION_END_DATE = date.today()
+    
+    FIT_LENGTH = 60
+    EVAL_LEGNTH = 30
+    PERIOD = 1
+    BATCH_SIZE = 50
+    EPOCHS = 50
+
+        self.model.add(Conv1D(16, 3, activation='linear', input_shape=input_shape))
+        self.model.add(MaxPooling1D(2))
+        self.model.add(Conv1D(16, 3, activation='linear'))
+        # self.model.add(MaxPooling1D(2))
+        # self.model.add(Conv1D(32, 5, activation='linear'))
+        # self.model.add(Conv1D(32, 5, activation='linear'))
+        # self.model.add(MaxPooling1D(2))
+        # self.model.add(Conv1D(32, 5, activation='linear'))
+        # self.model.add(Conv1D(32, 5, activation='linear'))
+        self.model.add(Flatten())
+        self.model.add(Dense(units=300, activation='relu'))
+        self.model.add(Dense(units=output_length, activation='softmax'))
+
+        # set configurations
+        self.model.compile(loss='categorical_crossentropy',
+                    optimizer='adamax', metrics=['accuracy'])
