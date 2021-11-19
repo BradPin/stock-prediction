@@ -33,7 +33,8 @@ class Assets:
         self.last_update_date = start_date
 
     def _update_idle(self, date):
-        self.idle += self.deposit * (date - self.last_update_date).days
+        if self.deposit > 10000.0:
+            self.idle += (date - self.last_update_date).days
         self.last_update_date = date
 
     def _buy_stock(self, stock_id, price, number, date):
@@ -65,7 +66,7 @@ class Assets:
         return self.own_stock[stock_id] > 0
 
     def get_idle_rate(self):
-        return self.idle / (Assets.INIT_DEPOSIT * (self.last_update_date - self.start_date).days)
+        return self.idle / (self.last_update_date - self.start_date).days
 
 
 def calculate_decision(first_price, price_list) -> int:
@@ -206,21 +207,23 @@ def run_d_eval(stock_id, evaluation, reverse, output_log_list, statistics:Statis
     # record the last price
     last_price = price
 
-    output_log = '%s[%s] The stock [%s]: final deposit: %f, price %s: %f%% %s'%(
+    price_increase = (last_price - first_price) / first_price
+    idle_rate = my_assets.get_idle_rate()
+
+    output_log = '%s[%s] The stock [%s]: final deposit: %f, price %s: %f%%, idle rate: %f %s'%(
         '\x1b[36m' if evaluation else '\x1b[32m' if reverse else '\x1b[33m',
         'DVAL',
         stock_id,
         my_assets.deposit,
         'increased' if last_price > first_price else 'decreased', 
-        (last_price - first_price) / first_price * 100.0,
+        price_increase * 100.0,
+        idle_rate,
         '\x1b[0m',
     )
 
     print(output_log)
     output_log_list.append(output_log)
 
-    price_increase = (last_price - first_price) / first_price
-    idle_rate = my_assets.get_idle_rate()
     statistics.add_item(stock_id, my_assets.deposit, price_increase, idle_rate)
         
     del data_manager
@@ -301,21 +304,23 @@ def run_stock(stock_id, evaluation, reverse, output_log_list, statistics:Statist
         # record the last price
         last_price = price
 
-        output_log = '%s[%s] The stock [%s]: final deposit: %f, price %s: %f%% %s'%(
+        price_increase = (last_price - first_price) / first_price
+        idle_rate = my_assets.get_idle_rate()
+
+        output_log = '%s[%s] The stock [%s]: final deposit: %f, price %s: %f%%, idle rate: %f %s'%(
             '\x1b[36m' if evaluation else '\x1b[32m' if reverse else '\x1b[33m',
             'EVAL' if evaluation else 'REVR' if reverse else 'PRED',
             stock_id,
             my_assets.deposit,
             'increased' if last_price > first_price else 'decreased', 
-            (last_price - first_price) / first_price * 100.0,
+            price_increase * 100.0,
+            idle_rate,
             '\x1b[0m',
         )
 
         print(output_log)
         output_log_list.append(output_log)
 
-        price_increase = (last_price - first_price) / first_price
-        idle_rate = my_assets.get_idle_rate()
         statistics.add_item(stock_id, my_assets.deposit, price_increase, idle_rate)
         
     del model

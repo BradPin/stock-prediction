@@ -1,0 +1,157 @@
+========================= Summary =========================
+[PRED] The stock [2330.TW]: final deposit: 101610.346243, price increased: 15.835274%, idle rate: 0.730650 
+[REVR] The stock [2330.TW]: final deposit: 93421.542939, price increased: 15.835274%, idle rate: 0.337461 
+[EVAL] The stock [2330.TW]: final deposit: 191760.064331, price increased: 47.921105%, idle rate: 0.764706 
+[DVAL] The stock [2330.TW]: final deposit: 118310.367097, price increased: 15.835274%, idle rate: 0.461300 
+[PRED] The stock [3034.TW]: final deposit: 155266.012903, price increased: 40.082152%, idle rate: 0.643963 
+[REVR] The stock [3034.TW]: final deposit: 77861.250342, price increased: 40.082152%, idle rate: 0.374613 
+[EVAL] The stock [3034.TW]: final deposit: 272604.207551, price increased: 38.813069%, idle rate: 0.702786 
+[DVAL] The stock [3034.TW]: final deposit: 102293.282076, price increased: 40.082152%, idle rate: 0.547988 
+[PRED] The stock [2454.TW]: final deposit: 110855.958475, price increased: 42.504525%, idle rate: 0.513932 
+[REVR] The stock [2454.TW]: final deposit: 107853.477846, price increased: 42.504525%, idle rate: 0.625387 
+[EVAL] The stock [2454.TW]: final deposit: 315603.206740, price increased: 69.059561%, idle rate: 0.690402 
+[DVAL] The stock [2454.TW]: final deposit: 124565.305419, price increased: 42.504525%, idle rate: 0.681115 
+[PRED] The stock [6213.TW]: final deposit: 109042.409538, price decreased: -5.928509%, idle rate: 0.362229 
+[REVR] The stock [6213.TW]: final deposit: 80854.415039, price decreased: -5.928509%, idle rate: 0.659443 
+[EVAL] The stock [6213.TW]: final deposit: 354729.121295, price increased: 8.863647%, idle rate: 0.613003 
+[DVAL] The stock [6213.TW]: final deposit: 130576.292915, price decreased: -5.928509%, idle rate: 0.554180 
+[PRED] The stock [2383.TW]: final deposit: 106907.068997, price increased: 52.814177%, idle rate: 0.473684 
+[REVR] The stock [2383.TW]: final deposit: 134317.291560, price increased: 52.814177%, idle rate: 0.498452 
+[EVAL] The stock [2383.TW]: final deposit: 233304.106521, price increased: 17.082747%, idle rate: 0.532508 
+[DVAL] The stock [2383.TW]: final deposit: 148949.178435, price increased: 52.814177%, idle rate: 0.303406 
+[PRED] The stock [2379.TW]: final deposit: 101003.162524, price increased: 45.031501%, idle rate: 0.520124 
+[REVR] The stock [2379.TW]: final deposit: 125660.464323, price increased: 45.031501%, idle rate: 0.544892 
+[EVAL] The stock [2379.TW]: final deposit: 305215.724306, price increased: 57.871930%, idle rate: 0.684211 
+[DVAL] The stock [2379.TW]: final deposit: 116126.975815, price increased: 45.031501%, idle rate: 0.417957 
+[PRED] The stock [3037.TW]: final deposit: 114596.693844, price increased: 114.852535%, idle rate: 0.510836 
+[REVR] The stock [3037.TW]: final deposit: 161063.705436, price increased: 114.852535%, idle rate: 0.486068 
+[EVAL] The stock [3037.TW]: final deposit: 553747.976620, price increased: 75.459058%, idle rate: 0.637771 
+[DVAL] The stock [3037.TW]: final deposit: 161671.276593, price increased: 114.852535%, idle rate: 0.467492 
+[PRED] The stock [3105.TWO]: final deposit: 81189.956623, price decreased: -0.649890%, idle rate: 0.575851 
+[REVR] The stock [3105.TWO]: final deposit: 95436.512436, price decreased: -0.649890%, idle rate: 0.526316 
+[EVAL] The stock [3105.TWO]: final deposit: 290325.295157, price increased: 12.804853%, idle rate: 0.504644 
+[DVAL] The stock [3105.TWO]: final deposit: 101226.364427, price decreased: -0.649890%, idle rate: 0.656347 
+[PRED] The stock [8046.TW]: final deposit: 160525.307837, price increased: 176.316835%, idle rate: 0.696594 
+[REVR] The stock [8046.TW]: final deposit: 154460.705220, price increased: 176.316835%, idle rate: 0.445820 
+[EVAL] The stock [8046.TW]: final deposit: 777398.841036, price increased: 187.251023%, idle rate: 0.693498 
+[DVAL] The stock [8046.TW]: final deposit: 118188.461299, price increased: 176.316835%, idle rate: 0.383901 
+[PRED] The stock [6533.TW]: final deposit: 179464.210194, price increased: 73.049861%, idle rate: 0.622291 
+[REVR] The stock [6533.TW]: final deposit: 84297.576908, price increased: 73.049861%, idle rate: 0.321981 
+[EVAL] The stock [6533.TW]: final deposit: 497215.779204, price increased: 80.538462%, idle rate: 0.622291 
+[DVAL] The stock [6533.TW]: final deposit: 80263.004410, price increased: 73.049861%, idle rate: 0.421053 
+[PRED] The stock [2317.TW]: final deposit: 87481.121484, price increased: 11.055757%, idle rate: 0.814241 
+[REVR] The stock [2317.TW]: final deposit: 100789.500541, price increased: 11.055757%, idle rate: 0.362229 
+[EVAL] The stock [2317.TW]: final deposit: 130802.691071, price decreased: -4.006947%, idle rate: 0.761610 
+[DVAL] The stock [2317.TW]: final deposit: 102982.374046, price increased: 11.055757%, idle rate: 0.300310 
+[PRED] The stock [2376.TW]: final deposit: 106472.829024, price increased: 84.601317%, idle rate: 0.424149 
+[REVR] The stock [2376.TW]: final deposit: 153700.749713, price increased: 84.601317%, idle rate: 0.517028 
+[EVAL] The stock [2376.TW]: final deposit: 323326.332351, price increased: 55.852309%, idle rate: 0.640867 
+[DVAL] The stock [2376.TW]: final deposit: 113722.560382, price increased: 84.601317%, idle rate: 0.405573 
+[PRED] The stock [2353.TW]: final deposit: 106685.855510, price increased: 28.696965%, idle rate: 0.619195 
+[REVR] The stock [2353.TW]: final deposit: 106198.241724, price increased: 28.696965%, idle rate: 0.470588 
+[EVAL] The stock [2353.TW]: final deposit: 189613.497861, price increased: 33.313760%, idle rate: 0.739938 
+[DVAL] The stock [2353.TW]: final deposit: 93270.242451, price increased: 28.696954%, idle rate: 0.436533 
+[PRED] The stock [3008.TW]: final deposit: 84698.055538, price decreased: -36.445317%, idle rate: 0.643963 
+[REVR] The stock [3008.TW]: final deposit: 85672.972509, price decreased: -36.445317%, idle rate: 0.470588 
+[EVAL] The stock [3008.TW]: final deposit: 200085.256423, price decreased: -28.102894%, idle rate: 0.291022 
+[DVAL] The stock [3008.TW]: final deposit: 71745.729694, price decreased: -36.445317%, idle rate: 0.662539 
+[PRED] The stock [3481.TW]: final deposit: 188273.695111, price increased: 33.027474%, idle rate: 0.538700 
+[REVR] The stock [3481.TW]: final deposit: 68536.806518, price increased: 33.027474%, idle rate: 0.551084 
+[EVAL] The stock [3481.TW]: final deposit: 256099.777297, price increased: 16.220750%, idle rate: 0.712074 
+[DVAL] The stock [3481.TW]: final deposit: 100954.118374, price increased: 33.027474%, idle rate: 0.702786 
+[PRED] The stock [2303.TW]: final deposit: 113885.584151, price increased: 43.033768%, idle rate: 0.653251 
+[REVR] The stock [2303.TW]: final deposit: 115328.585893, price increased: 43.033768%, idle rate: 0.479876 
+[EVAL] The stock [2303.TW]: final deposit: 384512.210866, price increased: 103.705962%, idle rate: 0.668731 
+[DVAL] The stock [2303.TW]: final deposit: 145681.542576, price increased: 43.033768%, idle rate: 0.287926 
+[PRED] The stock [2610.TW]: final deposit: 242238.845983, price increased: 142.307700%, idle rate: 0.582043 
+[REVR] The stock [2610.TW]: final deposit: 101355.532672, price increased: 142.307700%, idle rate: 0.390093 
+[EVAL] The stock [2610.TW]: final deposit: 205886.626264, price increased: 0.219303%, idle rate: 0.563467 
+[DVAL] The stock [2610.TW]: final deposit: 119704.542146, price increased: 142.307700%, idle rate: 0.613003 
+[PRED] The stock [8454.TW]: final deposit: 146413.810973, price increased: 243.002358%, idle rate: 0.541796 
+[REVR] The stock [8454.TW]: final deposit: 216093.099385, price increased: 243.002358%, idle rate: 0.476780 
+[EVAL] The stock [8454.TW]: final deposit: 361977.265016, price increased: 139.339673%, idle rate: 0.900929 
+[DVAL] The stock [8454.TW]: final deposit: 146729.750000, price increased: 243.002358%, idle rate: 0.216718 
+[PRED] The stock [2884.TW]: final deposit: 100000.000000, price increased: 19.778244%, idle rate: 1.000000 
+[REVR] The stock [2884.TW]: final deposit: 115532.050967, price increased: 19.778244%, idle rate: 0.458204 
+[EVAL] The stock [2884.TW]: final deposit: 141960.078629, price increased: 2.096768%, idle rate: 0.761610 
+[DVAL] The stock [2884.TW]: final deposit: 109106.233972, price increased: 19.778244%, idle rate: 0.637771 
+[PRED] The stock [6230.TW]: final deposit: 89934.157330, price decreased: -20.882223%, idle rate: 0.656347 
+[REVR] The stock [6230.TW]: final deposit: 83272.177561, price decreased: -20.882223%, idle rate: 0.340557 
+[EVAL] The stock [6230.TW]: final deposit: 228861.297859, price decreased: -14.106187%, idle rate: 0.634675 
+[DVAL] The stock [6230.TW]: final deposit: 84604.690701, price decreased: -20.882223%, idle rate: 0.662539 
+[PRED] The stock [2603.TW]: final deposit: 277324.221309, price increased: 171.087189%, idle rate: 0.715170 
+[REVR] The stock [2603.TW]: final deposit: 87571.399779, price increased: 171.087189%, idle rate: 0.291022 
+[EVAL] The stock [2603.TW]: final deposit: 279827.537603, price increased: 72.834647%, idle rate: 0.696594 
+[DVAL] The stock [2603.TW]: final deposit: 105845.354275, price increased: 171.087189%, idle rate: 0.461300 
+[PRED] The stock [2618.TW]: final deposit: 157200.319830, price increased: 116.858229%, idle rate: 0.396285 
+[REVR] The stock [2618.TW]: final deposit: 126677.657423, price increased: 116.858229%, idle rate: 0.582043 
+[EVAL] The stock [2618.TW]: final deposit: 203616.629448, price decreased: -6.318177%, idle rate: 0.461300 
+[DVAL] The stock [2618.TW]: final deposit: 120247.446264, price increased: 116.858229%, idle rate: 0.563467 
+[PRED] The stock [3035.TW]: final deposit: 390447.579574, price increased: 278.594934%, idle rate: 0.671827 
+[REVR] The stock [3035.TW]: final deposit: 89038.178385, price increased: 278.594934%, idle rate: 0.352941 
+[EVAL] The stock [3035.TW]: final deposit: 199554.473220, price decreased: -21.588944%, idle rate: 0.334365 
+[DVAL] The stock [3035.TW]: final deposit: 162795.933983, price increased: 278.594934%, idle rate: 0.452012 
+[PRED] The stock [2881.TW]: final deposit: 164970.364806, price increased: 88.355972%, idle rate: 0.473684 
+[REVR] The stock [2881.TW]: final deposit: 101757.554689, price increased: 88.355972%, idle rate: 0.436533 
+[EVAL] The stock [2881.TW]: final deposit: 141982.116964, price increased: 2.066535%, idle rate: 0.650155 
+[DVAL] The stock [2881.TW]: final deposit: 103216.771354, price increased: 88.355972%, idle rate: 0.204334 
+[PRED] The stock [2609.TW]: final deposit: 193533.940813, price increased: 240.590964%, idle rate: 0.671827 
+[REVR] The stock [2609.TW]: final deposit: 180102.765728, price increased: 240.590964%, idle rate: 0.309598 
+[EVAL] The stock [2609.TW]: final deposit: 401679.970094, price increased: 75.137358%, idle rate: 0.513932 
+[DVAL] The stock [2609.TW]: final deposit: 101768.689518, price increased: 240.590964%, idle rate: 0.467492 
+[PRED] The stock [2345.TW]: final deposit: 88026.715855, price decreased: -0.379423%, idle rate: 0.541796 
+[REVR] The stock [2345.TW]: final deposit: 105363.305544, price decreased: -0.379423%, idle rate: 0.498452 
+[EVAL] The stock [2345.TW]: final deposit: 345742.560740, price increased: 42.133588%, idle rate: 0.572755 
+[DVAL] The stock [2345.TW]: final deposit: 101199.093027, price decreased: -0.379423%, idle rate: 0.461300 
+[PRED] The stock [1477.TW]: final deposit: 154637.938724, price increased: 30.028313%, idle rate: 0.560372 
+[REVR] The stock [1477.TW]: final deposit: 77954.495000, price increased: 30.028313%, idle rate: 0.334365 
+[EVAL] The stock [1477.TW]: final deposit: 225716.462723, price increased: 19.416590%, idle rate: 0.665635 
+[DVAL] The stock [1477.TW]: final deposit: 87876.432500, price increased: 30.028313%, idle rate: 0.399381 
+[PRED] The stock [3324.TWO]: final deposit: 102118.309615, price decreased: -15.205434%, idle rate: 0.513932 
+[REVR] The stock [3324.TWO]: final deposit: 74932.981637, price decreased: -15.205434%, idle rate: 0.501548 
+[EVAL] The stock [3324.TWO]: final deposit: 367268.670454, price increased: 13.745975%, idle rate: 0.628483
+[DVAL] The stock [3324.TWO]: final deposit: 98248.924945, price decreased: -15.205434%, idle rate: 0.408669
+[PRED] The stock [5471.TW]: final deposit: 87139.871992, price increased: 50.751303%, idle rate: 0.507740
+[REVR] The stock [5471.TW]: final deposit: 154617.654898, price increased: 50.751303%, idle rate: 0.495356
+[EVAL] The stock [5471.TW]: final deposit: 458736.543804, price increased: 100.983312%, idle rate: 0.712074
+[DVAL] The stock [5471.TW]: final deposit: 112835.159436, price increased: 50.751303%, idle rate: 0.263158
+[STAT-PRED] Overall profit: 12.019443, actual benefit: -8.608222, active benefit: 3.708163
+[STAT-REVR] Overall profit: 3.597227, actual benefit: -17.030439, active benefit: -8.387093
+[STAT-EVAL] Overall profit: 59.391543, actual benefit: 47.405455, active benefit: 55.874217
+[STAT-DVAL] Overall profit: 3.847061, actual benefit: -16.780604, active benefit: -8.160925
+
+
+    DEBUG_MODE = False
+
+    version = 'v0.3.0'
+    
+    TRAINING_START_DATE = date(2006, 1, 1)
+    TRAINING_END_DATE = date(2020, 12, 31)
+    EVALUATION_START_DATE = date(2021, 1, 1)
+    EVALUATION_END_DATE = date.today()
+    
+    FIT_LENGTH = 60
+    EVAL_LEGNTH = 30
+    PERIOD = 1
+    BATCH_SIZE = 50
+    EPOCHS = 50
+
+        self.model.add(Conv1D(16, 3, activation='linear', input_shape=input_shape))
+        self.model.add(Conv1D(16, 3, activation='linear'))
+        self.model.add(MaxPooling1D(2))
+        self.model.add(Conv1D(16, 3, activation='linear'))
+        self.model.add(Conv1D(16, 3, activation='linear'))
+        # self.model.add(MaxPooling1D(2))
+        # self.model.add(Conv1D(32, 5, activation='linear'))
+        # self.model.add(Conv1D(32, 5, activation='linear'))
+        # self.model.add(MaxPooling1D(2))
+        # self.model.add(Conv1D(32, 5, activation='linear'))
+        # self.model.add(Conv1D(32, 5, activation='linear'))
+        self.model.add(Flatten())
+        self.model.add(Dense(units=300, activation='relu'))
+        self.model.add(Dense(units=300, activation='relu'))
+        self.model.add(Dense(units=output_length, activation='softmax'))
+
+        # set configurations
+        self.model.compile(loss='categorical_crossentropy',
+                    optimizer='adamax', metrics=['accuracy'])
