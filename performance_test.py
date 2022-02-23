@@ -210,7 +210,7 @@ def run_d_eval(stock_id, evaluation, reverse, output_log_list, statistics:Statis
     price_increase = (last_price - first_price) / first_price
     idle_rate = my_assets.get_idle_rate()
 
-    output_log = '%s[%s] The stock [%s]: final deposit: %f, price %s: %f%%, idle rate: %f %s'%(
+    output_log = '%s[%s] The stock [%8s]: final deposit: %10.2f, price %s: %7.2f%%, idle rate: %7.4f %s'%(
         '\x1b[36m' if evaluation else '\x1b[32m' if reverse else '\x1b[33m',
         'DVAL',
         stock_id,
@@ -307,7 +307,7 @@ def run_stock(stock_id, evaluation, reverse, output_log_list, statistics:Statist
         price_increase = (last_price - first_price) / first_price
         idle_rate = my_assets.get_idle_rate()
 
-        output_log = '%s[%s] The stock [%s]: final deposit: %f, price %s: %f%%, idle rate: %f %s'%(
+        output_log = '%s[%s] The stock [%8s]: final deposit: %10.2f, price %s: %7.2f%%, idle rate: %7.4f %s'%(
             '\x1b[36m' if evaluation else '\x1b[32m' if reverse else '\x1b[33m',
             'EVAL' if evaluation else 'REVR' if reverse else 'PRED',
             stock_id,
